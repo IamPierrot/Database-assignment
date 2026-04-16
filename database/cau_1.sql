@@ -18,7 +18,7 @@ CREATE TABLE
         acc_type_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
         type_name VARCHAR(100) NOT NULL,
         description TEXT,
-        CONSTRAINT UQ_ACCOUNT_TYPE_Name UNIQUE (type_name)
+        CONSTRAINT UQ_ACCOUNT_TYPE_Name UNIQUE (type_name, acc_type_id)
     ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ============================================================
@@ -44,7 +44,10 @@ CREATE TABLE
         category_name VARCHAR(100) NOT NULL,
         icon VARCHAR(255),
         budget_id INT DEFAULT NULL,
-        CONSTRAINT UQ_CATEGORY_Name UNIQUE (category_name),
+        user_id INT NOT NULL,
+
+        CONSTRAINT UQ_CATEGORY_Name UNIQUE (category_name, user_id),
+        CONSTRAINT FK_CATEGORY_USER FOREIGN KEY (user_id) REFERENCES user (user_id) ON UPDATE CASCADE ON DELETE CASCADE,
         CONSTRAINT FK_CATEGORY_BUDGET FOREIGN KEY (budget_id) REFERENCES budget (budget_id) ON UPDATE CASCADE ON DELETE SET NULL
     ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
@@ -57,7 +60,7 @@ CREATE TABLE
         type_name VARCHAR(100) NOT NULL,
         description TEXT,
         category_id INT NOT NULL,
-        CONSTRAINT UQ_CATEGORY_TYPE_Name UNIQUE (type_name),
+
         CONSTRAINT FK_CATTYPE_CATEGORY FOREIGN KEY (category_id) REFERENCES category (category_id) ON UPDATE CASCADE ON DELETE CASCADE
     ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
@@ -448,8 +451,33 @@ BEGIN
     END IF;
 END$$
 
-DELIMITER ;
+-- ============================================================
+-- TRIGGER 8
+-- ============================================================
+CREATE TRIGGER TRG_CHECK_OWNERSHIP_BY_CATEGORY
+BEFORE INSERT ON transaction_category_type
+FOR EACH ROW
+BEGIN
+    DECLARE v_owner_of_money INT;
+    DECLARE v_owner_of_category INT;
 
+    SELECT a.user_id INTO v_owner_of_money
+    FROM `transaction` t
+    JOIN account a ON t.account_id = a.account_id
+    WHERE t.transaction_id = NEW.transaction_id;
+
+    SELECT c.user_id INTO v_owner_of_category
+    FROM category_type ct
+    JOIN category c ON ct.category_id = c.category_id
+    WHERE ct.cate_type_id = NEW.cate_type_id;
+
+    IF v_owner_of_money <> v_owner_of_category THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Lỗi: ID của category_type này không thuộc về user này';
+    END IF;
+END$$
+
+DELIMITER ;
 -- [B] Tao du lieu mau co y nghia (1 diem)
 -- TODO: Chen du lieu cho TAT CA bang
 -- TODO: Moi bang co it nhat 5 dong
