@@ -310,30 +310,30 @@ SELECT * FROM user;
 -- [2.2.1 - 0.5 diem] Trigger kiem tra rang buoc nghiep vu
 -- =====================================================
 
--- TODO: Mo ta 1 rang buoc nghiep vu CHI co the kiem tra bang trigger
--- TODO: Liet ke cac thao tac DML co the vi pham (INSERT/UPDATE/DELETE)
--- TODO: Tao trigger truoc/sau cho tung thao tac can kiem tra
--- TODO: SIGNAL thong bao loi cu the khi vi pham rang buoc
+-- TODO: Mô tả 1 ràng buộc nghiệp vụ CHỈ có thể kiểm tra bằng trigger
+-- TODO: Liệt kê các thao tác DML có thể vi phạm (INSERT/UPDATE/DELETE)
+-- TODO: Tạo trigger trước/sau cho từng thao tác cần kiểm tra
+-- TODO: SIGNAL thông báo lỗi cụ thể khi vi phạm ràng buộc
 
--- TODO: Du lieu + lenh minh hoa test trigger 2.2.1
--- TODO: Truong hop hop le
--- TODO: Truong hop vi pham (bao loi dung thong diep)
+-- TODO: Dữ liệu + lệnh minh hoạ test trigger 2.2.1
+-- TODO: Trường hợp hợp lệ
+-- TODO: Trường hợp vi phạm (báo lỗi đúng thông điệp)
 
 
 -- =====================================================
 -- [2.2.2 - 0.5 diem] Trigger tinh thuoc tinh dan xuat
 -- =====================================================
 
--- TODO: Chon 1 thuoc tinh dan xuat can duoc cap nhat tu dong
--- TODO: Xac dinh nguon du lieu de tinh thuoc tinh dan xuat
--- TODO: Liet ke cac thao tac DML lam thay doi gia tri dan xuat
--- TODO: Tao trigger dam bao thu tu tinh dung neu phu thuoc thuoc tinh dan xuat khac
--- TODO: Khong gia su san gia tri trung gian neu chua tinh
+-- TODO: Chọn 1 thuộc tính dẫn xuất cần được cập nhật tự động
+-- TODO: Xác định nguồn dữ liệu để tính thuộc tính dẫn xuất
+-- TODO: Liệt kê các thao tác DML làm thay đổi giá trị dẫn xuất
+-- TODO: Tạo trigger đảm bảo thứ tự tinh đúng nếu phụ thuộc thuộc tính dẫn xuất khác
+-- TODO: Không giả sử sẵn giá trị trung gian nếu chưa tính
 
--- TODO: Du lieu + lenh minh hoa test trigger 2.2.2
+-- TODO: Dữ liệu + lệnh minh hoạ test trigger 2.2.2
 -- TODO: Test INSERT
 -- TODO: Test UPDATE
--- TODO: Test DELETE (neu co anh huong)
+-- TODO: Test DELETE (nếu có ảnh hưởng)
 
 
 -- =====================================================
