@@ -74,7 +74,7 @@ CREATE TABLE
         email VARCHAR(255) NOT NULL,
         password VARCHAR(255) NOT NULL,
         avatar VARCHAR(500) DEFAULT NULL,
-        user_phone VARCHAR(20) DEFAULT NULL,
+        user_phone VARCHAR(10) DEFAULT NULL,
         CONSTRAINT UQ_USER_Email UNIQUE (email),
         CONSTRAINT UQ_USER_Username UNIQUE (username),
         CONSTRAINT CHK_USER_Email CHECK (email LIKE '%@%.%'),
