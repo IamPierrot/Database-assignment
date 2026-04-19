@@ -28,14 +28,137 @@
 -- TODO: Co truy van lay du lieu phuc vu tinh toan
 -- TODO: Co su dung con tro (cursor)
 -- TODO: Chuan bi lenh SELECT goi ham minh hoa
+DELIMITER $$
 
+CREATE FUNCTION calTotalSpendByUser(p_user_id INT)
+RETURNS DECIMAL(18,2)
+DETERMINISTIC
+BEGIN
+    DECLARE done INT DEFAULT 0;
+    DECLARE v_amount DECIMAL(18,2);
+    DECLARE total DECIMAL(18,2) DEFAULT 0;
+
+    DECLARE cur CURSOR FOR
+        SELECT amount
+        FROM expense_split
+        WHERE user_id = p_user_id;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    -- kiểm tra input
+    IF p_user_id IS NULL THEN
+        RETURN 0;
+    END IF;
+
+    OPEN cur;
+
+    read_loop: LOOP
+        FETCH cur INTO v_amount;
+        IF done THEN
+            LEAVE read_loop;
+        END IF;
+
+        SET total = total + v_amount;
+    END LOOP;
+
+    CLOSE cur;
+
+    RETURN total;
+END$$
+
+DELIMITER ;
 -- TODO: Ham 2
 -- TODO: Co tham so dau vao va validate tham so
 -- TODO: Co IF va/hoac LOOP de tinh toan
 -- TODO: Co truy van lay du lieu phuc vu tinh toan
 -- TODO: Co su dung con tro (cursor)
 -- TODO: Chuan bi lenh SELECT goi ham minh hoa
+DELIMITER $$
 
+CREATE FUNCTION calUserRemainingDept(p_user_id INT)
+RETURNS DECIMAL(18,2)
+DETERMINISTIC
+BEGIN
+    DECLARE done INT DEFAULT 0;
+    DECLARE v_debt_id INT;
+    DECLARE v_debt_amount DECIMAL(18,2);
+    DECLARE v_paid DECIMAL(18,2);
+    DECLARE total_remaining DECIMAL(18,2) DEFAULT 0;
+
+    DECLARE cur CURSOR FOR
+        SELECT debt_id, amount
+        FROM debt
+        WHERE debtor_id = p_user_id;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    -- check input
+    IF p_user_id IS NULL THEN
+        RETURN 0;
+    END IF;
+
+    OPEN cur;
+
+    read_loop: LOOP
+        FETCH cur INTO v_debt_id, v_debt_amount;
+        IF done THEN
+            LEAVE read_loop;
+        END IF;
+
+        -- tính tổng đã trả
+        SELECT IFNULL(SUM(amount),0)
+        INTO v_paid
+        FROM settlement
+        WHERE debt_id = v_debt_id;
+
+        -- IF logic
+        IF v_debt_amount > v_paid THEN
+            SET total_remaining = total_remaining + (v_debt_amount - v_paid);
+        END IF;
+
+    END LOOP;
+
+    CLOSE cur;
+
+    RETURN total_remaining;
+END$$
+DELIMITER ;
+DELIMITER $$
+
+CREATE PROCEDURE sp_calTotalSpendByUser(IN uid INT)
+BEGIN
+    SELECT calTotalSpendByUser(uid) AS total_spent;
+END$$
+
+DELIMITER ;
+DELIMITER $$
+
+CREATE PROCEDURE sp_calUserRemainingDept(IN uid INT)
+BEGIN
+    SELECT calUserRemainingDept(uid) AS remaining_debt;
+END$$
+
+DELIMITER ;
+CALL sp_calTotalSpendByUser(1);
+CALL sp_calUserRemainingDept(2);
+-- =====================================================
+-- [CASE]
+-- =====================================================
+
+-- REAL DATA
+SELECT calTotalSpendByUser(1) AS total_spent_user1;
+SELECT calUserRemainingDept(2) AS debt_user2;
+CALL sp_calTotalSpendByUser(1);
+CALL sp_calUserRemainingDept(2);
+-- 0
+SELECT calTotalSpendByUser(999);
+SELECT calUserRemainingDept(999);
+CALL sp_calTotalSpendByUser(999);
+CALL sp_calUserRemainingDept(999);
+SELECT calTotalSpendByUser(NULL);
+SELECT calUserRemainingDept(NULL);
+CALL sp_calTotalSpendByUser(NULL);
+CALL sp_calUserRemainingDept(NULL);
 
 -- =====================================================
 -- [Checklist bao cao]
