@@ -11,61 +11,7 @@ SET
     FOREIGN_KEY_CHECKS = 0;
 
 -- ============================================================
--- 1. ACCOUNT_TYPE
--- ============================================================
-CREATE TABLE
-    IF NOT EXISTS account_type (
-        acc_type_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-        type_name VARCHAR(100) NOT NULL,
-        description TEXT,
-        CONSTRAINT UQ_ACCOUNT_TYPE_Name UNIQUE (type_name, acc_type_id)
-    ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
--- ============================================================
--- 2. BUDGET
--- ============================================================
-CREATE TABLE
-    IF NOT EXISTS budget (
-        budget_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-        limit_amount DECIMAL(18, 2) NOT NULL,
-        period VARCHAR(10) NOT NULL,
-        CONSTRAINT CHK_BUDGET_Limit CHECK (limit_amount > 0),
-        CONSTRAINT CHK_BUDGET_Period CHECK (
-            period IN ('daily', 'weekly', 'monthly', 'yearly')
-        )
-    ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
--- ============================================================
--- 3. CATEGORY
--- ============================================================
-CREATE TABLE
-    IF NOT EXISTS category (
-        category_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-        category_name VARCHAR(100) NOT NULL,
-        icon VARCHAR(255),
-        budget_id INT DEFAULT NULL,
-        user_id INT NOT NULL,
-
-        CONSTRAINT UQ_CATEGORY_Name UNIQUE (category_name, user_id),
-        CONSTRAINT FK_CATEGORY_USER FOREIGN KEY (user_id) REFERENCES user (user_id) ON UPDATE CASCADE ON DELETE CASCADE,
-        CONSTRAINT FK_CATEGORY_BUDGET FOREIGN KEY (budget_id) REFERENCES budget (budget_id) ON UPDATE CASCADE ON DELETE SET NULL
-    ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
--- ============================================================
--- 4. CATEGORY_TYPE
--- ============================================================
-CREATE TABLE
-    IF NOT EXISTS category_type (
-        cate_type_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-        type_name VARCHAR(100) NOT NULL,
-        description TEXT,
-        category_id INT NOT NULL,
-
-        CONSTRAINT FK_CATTYPE_CATEGORY FOREIGN KEY (category_id) REFERENCES category (category_id) ON UPDATE CASCADE ON DELETE CASCADE
-    ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
--- ============================================================
--- 5. USER
+-- 1. USER
 -- ============================================================
 CREATE TABLE
     IF NOT EXISTS `user` (
@@ -82,6 +28,61 @@ CREATE TABLE
             user_phone IS NULL
             OR user_phone REGEXP '^[0-9+\\-\\ ]+$'
         )
+    ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+-- ============================================================
+-- 2. ACCOUNT_TYPE
+-- ============================================================
+CREATE TABLE
+    IF NOT EXISTS account_type (
+        acc_type_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        type_name VARCHAR(100) NOT NULL,
+        description TEXT,
+        CONSTRAINT UQ_ACCOUNT_TYPE_Name UNIQUE (type_name, acc_type_id),
+        CONSTRAINT CHK_ACCOUNT_TYPE_Name CHECK (type_name IN ('cash', 'bank', 'credit_card', 'e_wallet', 'other'))
+    ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+-- ============================================================
+-- 3. BUDGET
+-- ============================================================
+CREATE TABLE
+    IF NOT EXISTS budget (
+        budget_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        limit_amount DECIMAL(18, 2) NOT NULL,
+        period VARCHAR(10) NOT NULL,
+        CONSTRAINT CHK_BUDGET_Limit CHECK (limit_amount > 0),
+        CONSTRAINT CHK_BUDGET_Period CHECK (
+            period IN ('daily', 'weekly', 'monthly', 'yearly')
+        )
+    ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+-- ============================================================
+-- 4. CATEGORY
+-- ============================================================
+CREATE TABLE
+    IF NOT EXISTS category (
+        category_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        category_name VARCHAR(100) NOT NULL,
+        icon VARCHAR(255),
+        budget_id INT DEFAULT NULL,
+        user_id INT NOT NULL,
+
+        CONSTRAINT UQ_CATEGORY_Name UNIQUE (category_name, user_id),
+        CONSTRAINT FK_CATEGORY_USER FOREIGN KEY (user_id) REFERENCES user (user_id) ON UPDATE CASCADE ON DELETE CASCADE,
+        CONSTRAINT FK_CATEGORY_BUDGET FOREIGN KEY (budget_id) REFERENCES budget (budget_id) ON UPDATE CASCADE ON DELETE SET NULL
+    ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+-- ============================================================
+-- 5. CATEGORY_TYPE
+-- ============================================================
+CREATE TABLE
+    IF NOT EXISTS category_type (
+        cate_type_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        type_name VARCHAR(100) NOT NULL,
+        description TEXT,
+        category_id INT NOT NULL,
+
+        CONSTRAINT FK_CATTYPE_CATEGORY FOREIGN KEY (category_id) REFERENCES category (category_id) ON UPDATE CASCADE ON DELETE CASCADE
     ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ============================================================
