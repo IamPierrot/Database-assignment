@@ -4,7 +4,6 @@
 -- [2.1 - 1 diem] Viet thu tuc INSERT / UPDATE / DELETE
 -- Cho MỘT bang du lieu (chung bang)
 -- =====================================================
-
 -- TODO: Chon bang muc tieu cho 3 thu tuc CRUD
 -- TODO: Liet ke cac rang buoc can validate truoc khi thao tac
 -- TODO: Dinh nghia thong bao loi cu the cho tung loi validate
@@ -270,77 +269,197 @@ DELIMITER ;
 -- -----------------------------------------------------
 -- TRƯỜNG HỢP THẤT BẠI: Username chứa ký tự đặc biệt (@)
 -- -----------------------------------------------------
-CALL sp_InsertUser('nguyen@van', 'van@gmail.com', 'Pass@123', '0901234567', NULL);
+-- CALL sp_InsertUser('nguyen@van', 'van@gmail.com', 'Pass@123', '0901234567', NULL);
 
 -- -----------------------------------------------------
 -- TRƯỜNG HỢP THẤT BẠI: Mật khẩu quá yếu (không có chữ hoa)
 -- -----------------------------------------------------
-CALL sp_InsertUser('binh_tran', 'binh@gmail.com', 'binh@123', '0901234568', NULL);
+-- CALL sp_InsertUser('binh_tran', 'binh@gmail.com', 'binh@123', '0901234568', NULL);
 
 -- -----------------------------------------------------
 -- TRƯỜNG HỢP THÀNH CÔNG
 -- -----------------------------------------------------
-CALL sp_InsertUser('minh_quan', 'quan123@gmail.com', 'Quan@2026', '0988111222', NULL);
-SELECT * FROM user where username = 'minh_quan';
+-- CALL sp_InsertUser('minh_quan', 'quan123@gmail.com', 'Quan@2026', '0988111222', NULL);
+-- SELECT * FROM user where username = 'minh_quan';
 
 -- -----------------------------------------------------
 -- TRƯỜNG HỢP THẤT BẠI: Cập nhật Email đã bị người khác sử dụng
 -- -----------------------------------------------------
-CALL sp_UpdateUserContact(2, 'quan@gmail.com', '0977123456');
+-- CALL sp_UpdateUserContact(2, 'quan@gmail.com', '0977123456');
 -- -----------------------------------------------------
 -- TRƯỜNG HỢP THÀNH CÔNG: Cập nhật số điện thoại mới
 -- -----------------------------------------------------
-SELECT * FROM user WHERE user_id = 3;
-CALL sp_UpdateUserContact(3, 'quan@gmail.com', '0111222333'); -- Không đổi email thì truyền email hiện tại vào.
-SELECT * FROM user WHERE user_id = 3;
+-- SELECT * FROM user WHERE user_id = 3;
+-- CALL sp_UpdateUserContact(3, 'quan@gmail.com', '0111222333'); -- Không đổi email thì truyền email hiện tại vào.
+-- SELECT * FROM user WHERE user_id = 3;
 
 -- -----------------------------------------------------
 -- TRƯỜNG HỢP THẤT BẠI: User 2 còn nợ tiền User 1
 -- -----------------------------------------------------
-CALL sp_DeleteUser(2);
+-- CALL sp_DeleteUser(2);
 
 -- -----------------------------------------------------
 -- TRƯỜNG HỢP THÀNH CÔNG:
 -- -----------------------------------------------------
-SELECT * FROM user;
-CALL sp_DeleteUser(7);
-SELECT * FROM user;
+-- SELECT * FROM user;
+-- CALL sp_DeleteUser(7);
+-- SELECT * FROM user;
 
 -- =====================================================
--- [2.2.1 - 0.5 diem] Trigger kiem tra rang buoc nghiep vu
+-- [2.2.1 - 0.5 điểm] Trigger kiểm tra ràng buộc nghiệp vụ
 -- =====================================================
 
--- TODO: Mo ta 1 rang buoc nghiep vu CHI co the kiem tra bang trigger
--- TODO: Liet ke cac thao tac DML co the vi pham (INSERT/UPDATE/DELETE)
--- TODO: Tao trigger truoc/sau cho tung thao tac can kiem tra
--- TODO: SIGNAL thong bao loi cu the khi vi pham rang buoc
+-- Mô tả 1 ràng buộc nghiệp vụ CHỈ có thể kiểm tra bằng trigger:
+-- Ràng buộc: "Người chi trả (Payer) trong một khoản chi phí (Expense) bắt buộc phải là thành viên của Nhóm (Group) đó."
+-- Không thể dùng CHECK vì phải truy vấn sang bảng `user_group`.
 
--- TODO: Du lieu + lenh minh hoa test trigger 2.2.1
--- TODO: Truong hop hop le
--- TODO: Truong hop vi pham (bao loi dung thong diep)
+-- Liệt kê các thao tác DML có thể vi phạm:
+-- 1. INSERT vào bảng `expense`: Thêm chi phí mới nhưng chọn sai người trả.
+-- 2. UPDATE trên bảng `expense`: Sửa người trả hoặc sửa nhóm sang một người/nhóm không hợp lệ.
+
+DELIMITER $$
+
+-- Tạo trigger kiểm tra trước cho thao tác INSERT
+CREATE TRIGGER TRG_PAYER_IN_GROUP_INS
+BEFORE INSERT ON expense
+FOR EACH ROW
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM user_group 
+        WHERE user_id = NEW.payer_id AND group_id = NEW.group_id
+    ) THEN
+        SIGNAL SQLSTATE '45000' 
+        SET MESSAGE_TEXT = 'Lỗi Nghiệp Vụ: Người chi trả (Payer) không phải là thành viên của nhóm này!';
+    END IF;
+END$$
+
+-- Tạo trigger kiểm tra trước cho thao tác UPDATE
+CREATE TRIGGER TRG_PAYER_IN_GROUP_UPD
+BEFORE UPDATE ON expense
+FOR EACH ROW
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM user_group 
+        WHERE user_id = NEW.payer_id AND group_id = NEW.group_id
+    ) THEN
+        SIGNAL SQLSTATE '45000' 
+        SET MESSAGE_TEXT = 'Lỗi Nghiệp Vụ: Người chi trả sau khi cập nhật không thuộc nhóm này!';
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- =====================================================
+-- Dữ liệu + lệnh minh họa test trigger 2.2.1
+-- (Giả sử User 1 thuộc Group 1, User 2 KHÔNG thuộc Group 1)
+-- INSERT IGNORE INTO `user` (user_id, username, email, password, user_phone) VALUES (1, 'nguyen_a', 'nguyena@gmail.com', 'Pass@123', '0911111111');
+-- INSERT IGNORE INTO `user` (user_id, username, email, password, user_phone) VALUES (2, 'le_b', 'leb@gmail.com', 'Pass@123', '0922222222');
+-- INSERT IGNORE INTO `group` (group_id, group_name, description) VALUES (1, 'Nhom Test', 'Nhom test');
+-- INSERT IGNORE INTO user_group (user_id, group_id, joined_at) VALUES (1, 1, NOW());
+-- =====================================================
+
+-- Test INSERT (Hợp lệ): User 1 trả tiền cho Group 1.
+-- INSERT INTO expense (title, total_amount, group_id, payer_id) VALUES ('Ăn trưa', 500000, 1, 1);
+-- Check kết quả: 
+-- SELECT title, total_amount, group_id, payer_id FROM expense WHERE payer_id = 1;
+-- Kỳ vọng: Thành công (1 row inserted).
+
+-- Test INSERT (Vi phạm): User 2 trả tiền cho Group 1.
+-- INSERT INTO expense (title, total_amount, group_id, payer_id) VALUES ('Uống nước', 100000, 1, 2);
+-- Kỳ vọng: Báo lỗi "Lỗi Nghiệp Vụ: Người chi trả (Payer) không phải là thành viên của nhóm này!".
+
+-- Test UPDATE (Vi phạm): Đổi người trả tiền của hóa đơn trên thành User 2.
+-- UPDATE expense SET payer_id = 2 WHERE title = 'Ăn trưa' AND group_id = 1;
+-- Kỳ vọng: Báo lỗi "Lỗi Nghiệp Vụ: Người chi trả sau khi cập nhật không thuộc nhóm này!".
 
 
 -- =====================================================
--- [2.2.2 - 0.5 diem] Trigger tinh thuoc tinh dan xuat
+-- [2.2.2 - 0.5 điểm] Trigger tính thuộc tính dẫn xuất
 -- =====================================================
 
--- TODO: Chon 1 thuoc tinh dan xuat can duoc cap nhat tu dong
--- TODO: Xac dinh nguon du lieu de tinh thuoc tinh dan xuat
--- TODO: Liet ke cac thao tac DML lam thay doi gia tri dan xuat
--- TODO: Tao trigger dam bao thu tu tinh dung neu phu thuoc thuoc tinh dan xuat khac
--- TODO: Khong gia su san gia tri trung gian neu chua tinh
+-- Chọn 1 thuộc tính dẫn xuất cần được cập nhật tự động:
+-- Thuộc tính: Số dư tài khoản (`balance`) trong bảng `account`.
 
--- TODO: Du lieu + lenh minh hoa test trigger 2.2.2
--- TODO: Test INSERT
--- TODO: Test UPDATE
--- TODO: Test DELETE (neu co anh huong)
+-- Xác định nguồn dữ liệu để tính thuộc tính dẫn xuất:
+-- Nguồn: Số tiền (`amount`) và Loại giao dịch (`trans_type` = 'income'/'expense') trong bảng `transaction`.
 
+-- Liệt kê các thao tác DML làm thay đổi giá trị dẫn xuất:
+-- 1. INSERT `transaction`: Cần cộng/trừ tiền vào account.
+-- 2. UPDATE `transaction`: Cần hoàn tác giao dịch cũ, sau đó áp dụng giao dịch mới.
+-- 3. DELETE `transaction`: Cần hoàn tiền lại cho account (xem như giao dịch chưa từng tồn tại).
+
+DELIMITER $$
+
+-- 1. Xử lý khi INSERT giao dịch mới
+CREATE TRIGGER TRG_UPDATE_BALANCE_AFTER_INS
+AFTER INSERT ON `transaction`
+FOR EACH ROW
+BEGIN
+    IF NEW.trans_type = 'income' THEN
+        UPDATE account SET balance = balance + NEW.amount WHERE account_id = NEW.account_id;
+    ELSEIF NEW.trans_type = 'expense' THEN
+        UPDATE account SET balance = balance - NEW.amount WHERE account_id = NEW.account_id;
+    END IF;
+END$$
+
+-- 2. Xử lý khi UPDATE giao dịch (Xử lý chênh lệch giữa giá trị cũ và mới)
+CREATE TRIGGER TRG_UPDATE_BALANCE_AFTER_UPD
+AFTER UPDATE ON `transaction`
+FOR EACH ROW
+BEGIN
+    -- Bước 1: Hoàn tác tác động của giao dịch cũ.
+    IF OLD.trans_type = 'income' THEN
+        UPDATE account SET balance = balance - OLD.amount WHERE account_id = OLD.account_id;
+    ELSEIF OLD.trans_type = 'expense' THEN
+        UPDATE account SET balance = balance + OLD.amount WHERE account_id = OLD.account_id;
+    END IF;
+
+    -- Bước 2: Áp dụng tác động của giao dịch mới.
+    IF NEW.trans_type = 'income' THEN
+        UPDATE account SET balance = balance + NEW.amount WHERE account_id = NEW.account_id;
+    ELSEIF NEW.trans_type = 'expense' THEN
+        UPDATE account SET balance = balance - NEW.amount WHERE account_id = NEW.account_id;
+    END IF;
+END$$
+
+-- 3. Xử lý khi DELETE giao dịch (Hoàn trả lại số dư trước khi có giao dịch này)
+CREATE TRIGGER TRG_UPDATE_BALANCE_AFTER_DEL
+AFTER DELETE ON `transaction`
+FOR EACH ROW
+BEGIN
+    IF OLD.trans_type = 'income' THEN
+        -- Xóa thu nhập -> Trừ tiền đi để hoàn tác.
+        UPDATE account SET balance = balance - OLD.amount WHERE account_id = OLD.account_id;
+    ELSEIF OLD.trans_type = 'expense' THEN
+        -- Xóa chi phí -> Cộng tiền lại để hoàn tác.
+        UPDATE account SET balance = balance + OLD.amount WHERE account_id = OLD.account_id;
+    END IF;
+END$$
+
+DELIMITER ;
 
 -- =====================================================
--- [Checklist bao cao]
+-- Dữ liệu + lệnh minh họa test trigger 2.2.2
+-- (Giả sử Account 1 đang có balance = 1.000.000)
+-- INSERT IGNORE INTO `user` (user_id, username, email, password) VALUES (1, 'UserTest', 'test@gmail.com', 'Pass123');
+-- INSERT IGNORE INTO account_type (acc_type_id, type_name) VALUES (1, 'cash');
+-- INSERT IGNORE INTO account (account_id, account_name, balance, user_id, acc_type_id) VALUES (1, 'Vi Tien Mat', 1000000, 1, 1);
 -- =====================================================
 
--- TODO: Chuan bi script chay lai tu dau den cuoi
--- TODO: Chuan bi script goi thu tuc va trigger test
--- TODO: Chuan bi du lieu minh hoa de trinh bay
+-- Test INSERT: Thêm một chi phí 200.000.
+-- INSERT INTO `transaction` (amount, trans_type, account_id) VALUES (200000, 'expense', 1);
+-- Check kết quả:
+-- SELECT balance FROM account WHERE account_id = 1;
+-- Kỳ vọng: 800.000.
 
+-- Test UPDATE: Sửa chi phí trên từ 200.000 thành 300.000.
+-- UPDATE `transaction` SET amount = 300000 WHERE transaction_id = 1;
+-- Check kết quả:
+-- SELECT balance FROM account WHERE account_id = 1; 
+-- Kỳ vọng: 700.000 (do bị trừ thêm 100.000 chênh lệch).
+
+-- Test DELETE: Xóa luôn giao dịch vừa rồi.
+-- DELETE FROM `transaction` WHERE transaction_id = 1;
+-- Check kết quả:
+-- SELECT balance FROM account WHERE account_id = 1;
+-- Kỳ vọng: 1.000.000 (được hoàn tiền lại như trạng thái ban đầu).

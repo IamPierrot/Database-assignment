@@ -221,42 +221,9 @@ SET
     FOREIGN_KEY_CHECKS = 1;
 DELIMITER $$
 
+
 -- ============================================================
 -- TRIGGER 1
--- ============================================================
-CREATE TRIGGER IF NOT EXISTS TRG_PAYER_IN_GROUP
-BEFORE INSERT ON expense
-FOR EACH ROW
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1
-        FROM user_group
-        WHERE user_id = NEW.payer_id
-          AND group_id = NEW.group_id
-    ) THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Nguoi tra (payer) phai la thanh vien cua Group nay';
-    END IF;
-END$$
-
-CREATE TRIGGER IF NOT EXISTS TRG_PAYER_IN_GROUP_UPD
-BEFORE UPDATE ON expense
-FOR EACH ROW
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1
-        FROM user_group
-        WHERE user_id = NEW.payer_id
-          AND group_id = NEW.group_id
-    ) THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Nguoi tra (payer) phai la thanh vien cua Group nay';
-    END IF;
-END$$
-
-
--- ============================================================
--- TRIGGER 2
 -- ============================================================
 CREATE TRIGGER IF NOT EXISTS TRG_SPLIT_USER_IN_GROUP
 BEFORE INSERT ON expense_split
@@ -302,7 +269,7 @@ END$$
 
 
 -- ============================================================
--- TRIGGER 3
+-- TRIGGER 2
 -- ============================================================
 CREATE TRIGGER IF NOT EXISTS TRG_CHECK_SPLIT_TOTAL
 AFTER INSERT ON expense_split
@@ -348,7 +315,7 @@ END$$
 
 
 -- ============================================================
--- TRIGGER 4
+-- TRIGGER 3
 -- ============================================================
 CREATE TRIGGER IF NOT EXISTS TRG_CHECK_SETTLEMENT_OVERFLOW
 AFTER INSERT ON settlement
@@ -394,7 +361,7 @@ END$$
 
 
 -- ============================================================
--- TRIGGER 5 + 6
+-- TRIGGER 5
 -- ============================================================
 CREATE TRIGGER IF NOT EXISTS TRG_UPDATE_BALANCE_INS
 BEFORE INSERT ON `transaction`
@@ -412,25 +379,8 @@ BEGIN
     END IF;
 END$$
 
-CREATE TRIGGER IF NOT EXISTS TRG_UPDATE_BALANCE_AFTER
-AFTER INSERT ON `transaction`
-FOR EACH ROW
-BEGIN
-    IF NEW.trans_type = 'income' THEN
-        UPDATE account
-        SET balance = balance + NEW.amount
-        WHERE account_id = NEW.account_id;
-
-    ELSEIF NEW.trans_type = 'expense' THEN
-        UPDATE account
-        SET balance = balance - NEW.amount
-        WHERE account_id = NEW.account_id;
-    END IF;
-END$$
-
-
 -- ============================================================
--- TRIGGER 7
+-- TRIGGER 6
 -- ============================================================
 CREATE TRIGGER IF NOT EXISTS BEFORE_INSERT_DEBT
 BEFORE INSERT ON debt
@@ -453,7 +403,7 @@ BEGIN
 END$$
 
 -- ============================================================
--- TRIGGER 8
+-- TRIGGER 7
 -- ============================================================
 CREATE TRIGGER TRG_CHECK_OWNERSHIP_BY_CATEGORY
 BEFORE INSERT ON transaction_category_type
