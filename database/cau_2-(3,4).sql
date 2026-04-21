@@ -17,6 +17,85 @@
 -- TODO: Co it nhat 1 thu tuc lay du lieu lien quan bang da dung o cau 2.1
 -- TODO: Chuan bi lenh CALL minh hoa
 
+DROP PROCEDURE IF EXISTS sp_GetUserExpenseSplitsByGroupAndDate;
+DROP PROCEDURE IF EXISTS sp_ThongKeCongNoTheoChuNo;
+
+DELIMITER $$
+
+CREATE PROCEDURE sp_GetUserExpenseSplitsByGroupAndDate(
+    IN p_user_id INT,
+    IN p_group_id INT,
+    IN p_from_date DATE,
+    IN p_to_date DATE
+)
+BEGIN
+    SELECT
+        u.user_id,
+        u.username,
+        g.group_id,
+        g.group_name,
+        e.expense_id,
+        e.title AS expense_title,
+        e.date AS expense_date,
+        e.total_amount,
+        payer.username AS payer_name,
+        es.amount AS split_amount
+    FROM expense_split es
+    JOIN expense e ON es.expense_id = e.expense_id
+    JOIN `group` g ON e.group_id = g.group_id
+    JOIN `user` u ON es.user_id = u.user_id
+    JOIN `user` payer ON e.payer_id = payer.user_id
+    WHERE es.user_id = p_user_id
+      AND e.group_id = p_group_id
+      AND e.date BETWEEN p_from_date AND p_to_date
+    ORDER BY e.date DESC, es.amount DESC, e.expense_id ASC;
+END$$
+
+CREATE PROCEDURE sp_ThongKeCongNoTheoChuNo(
+    IN p_creditor_id INT,
+    IN p_min_remaining_amount DECIMAL(18,2),
+    IN p_from_date DATE,
+    IN p_to_date DATE
+)
+BEGIN
+    SELECT
+        d.creditor_id,
+        creditor.username AS creditor_name,
+        d.debtor_id,
+        debtor.username AS debtor_name,
+        COUNT(d.debt_id) AS total_debt_records,
+        SUM(d.amount) AS total_original_amount,
+        IFNULL(SUM(sp.total_paid), 0) AS total_paid_amount,
+        SUM(d.amount) - IFNULL(SUM(sp.total_paid), 0) AS total_remaining_amount
+    FROM debt d
+    JOIN `user` creditor ON d.creditor_id = creditor.user_id
+    JOIN `user` debtor ON d.debtor_id = debtor.user_id
+    LEFT JOIN (
+        SELECT debt_id, SUM(amount) AS total_paid
+        FROM settlement
+        GROUP BY debt_id
+    ) sp ON d.debt_id = sp.debt_id
+    WHERE d.creditor_id = p_creditor_id
+      AND EXISTS (
+          SELECT 1
+          FROM expense e
+          WHERE e.expense_id = d.expense_id
+            AND e.date BETWEEN p_from_date AND p_to_date
+      )
+    GROUP BY d.creditor_id, creditor.username, d.debtor_id, debtor.username
+    HAVING SUM(d.amount) - IFNULL(SUM(sp.total_paid), 0) >= p_min_remaining_amount
+    ORDER BY total_remaining_amount DESC, debtor_name ASC;
+END$$
+
+DELIMITER ;
+
+-- Minh hoa goi thu tuc 2.3
+CALL sp_GetUserExpenseSplitsByGroupAndDate(1, 2, '2026-04-01', '2026-04-30');
+CALL sp_GetUserExpenseSplitsByGroupAndDate(2, 1, '2026-04-01', '2026-04-30');
+
+CALL sp_ThongKeCongNoTheoChuNo(1, 100000, '2026-04-01', '2026-04-30');
+CALL sp_ThongKeCongNoTheoChuNo(2, 1, '2026-04-01', '2026-04-30');
+
 
 -- =====================================================
 -- [2.4 - 1 diem] Viet 2 ham
@@ -123,24 +202,6 @@ BEGIN
     RETURN total_remaining;
 END$$
 DELIMITER ;
-DELIMITER $$
-
-CREATE PROCEDURE sp_calTotalSpendByUser(IN uid INT)
-BEGIN
-    SELECT calTotalSpendByUser(uid) AS total_spent;
-END$$
-
-DELIMITER ;
-DELIMITER $$
-
-CREATE PROCEDURE sp_calUserRemainingDept(IN uid INT)
-BEGIN
-    SELECT calUserRemainingDept(uid) AS remaining_debt;
-END$$
-
-DELIMITER ;
-CALL sp_calTotalSpendByUser(1);
-CALL sp_calUserRemainingDept(2);
 -- =====================================================
 -- [CASE]
 -- =====================================================
@@ -148,17 +209,11 @@ CALL sp_calUserRemainingDept(2);
 -- REAL DATA
 SELECT calTotalSpendByUser(1) AS total_spent_user1;
 SELECT calUserRemainingDept(2) AS debt_user2;
-CALL sp_calTotalSpendByUser(1);
-CALL sp_calUserRemainingDept(2);
 -- 0
 SELECT calTotalSpendByUser(999);
 SELECT calUserRemainingDept(999);
-CALL sp_calTotalSpendByUser(999);
-CALL sp_calUserRemainingDept(999);
 SELECT calTotalSpendByUser(NULL);
 SELECT calUserRemainingDept(NULL);
-CALL sp_calTotalSpendByUser(NULL);
-CALL sp_calUserRemainingDept(NULL);
 
 -- =====================================================
 -- [Checklist bao cao]
