@@ -228,3 +228,29 @@ public class UpdateSettlementRequest
     public string? Note { get; set; }
     public int DebtId { get; set; }
 }
+
+public class UserExpenseSplitReportItem
+{
+    public int UserId { get; set; }
+    public string Username { get; set; } = string.Empty;
+    public int GroupId { get; set; }
+    public string GroupName { get; set; } = string.Empty;
+    public int ExpenseId { get; set; }
+    public string ExpenseTitle { get; set; } = string.Empty;
+    public DateTime ExpenseDate { get; set; }
+    public decimal TotalAmount { get; set; }
+    public string PayerName { get; set; } = string.Empty;
+    public decimal SplitAmount { get; set; }
+}
+
+public class DebtSummaryReportItem
+{
+    public int CreditorId { get; set; }
+    public string CreditorName { get; set; } = string.Empty;
+    public int DebtorId { get; set; }
+    public string DebtorName { get; set; } = string.Empty;
+    public int TotalDebtRecords { get; set; }
+    public decimal TotalOriginalAmount { get; set; }
+    public decimal TotalPaidAmount { get; set; }
+    public decimal TotalRemainingAmount { get; set; }
+}

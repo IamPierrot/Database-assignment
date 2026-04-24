@@ -16,6 +16,7 @@ builder.Services.AddScoped<ITransactionService, TransactionService>();
 builder.Services.AddScoped<IGroupService, GroupService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ISpendingService, SpendingService>();
+builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 
