@@ -11,6 +11,11 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddSingleton<IMySqlConnectionFactory, MySqlConnectionFactory>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<ITransactionService, TransactionService>();
+builder.Services.AddScoped<IGroupService, GroupService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<ISpendingService, SpendingService>();
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 

@@ -149,11 +149,8 @@ INSERT INTO expense (title, note, date, total_amount, group_id, payer_id) VALUES
 
 -- ============================================================
 -- 12. EXPENSE_SPLIT (Chia tiền hoá đơn)
--- TẠM THỜI DROP TRIGGER CHECK_SPLIT_TOTAL ĐỂ INSERT DỮ LIỆU SEED VÌ KHI INSERT NGƯỜI ĐẦU TIÊN VÀO BẢNG CHƯA ĐỦ TOTAL NÊN SẼ LỖI KHÔNG INSERT ĐƯỢC MẤY NGƯỜI SAU
+-- Trigger mới chỉ chặn split vượt quá tổng, nên có thể seed dữ liệu trực tiếp.
 -- ============================================================
-DROP TRIGGER IF EXISTS TRG_CHECK_SPLIT_TOTAL;
-DROP TRIGGER IF EXISTS TRG_CHECK_SPLIT_TOTAL_UPD;
-
 -- Expense 1 (Điện 900k, chia đều 3 người A,B,C)
 INSERT INTO expense_split (expense_id, user_id, amount) VALUES
 (1, 1, 300000),
@@ -185,39 +182,6 @@ INSERT INTO expense_split (expense_id, user_id, amount) VALUES
 -- Expense 6 (Sửa ống nước 300k, A và B mỗi người chịu một nửa)
 (6, 1, 150000),
 (6, 2, 150000);
-
--- KHÔI PHỤC LẠI TRIGGER CHO BẠN
-DELIMITER $$
-CREATE TRIGGER TRG_CHECK_SPLIT_TOTAL
-AFTER INSERT ON expense_split
-FOR EACH ROW
-BEGIN
-    DECLARE v_total DECIMAL(18,2);
-    DECLARE v_split_sum DECIMAL(18,2);
-
-    SELECT total_amount INTO v_total FROM expense WHERE expense_id = NEW.expense_id;
-    SELECT IFNULL(SUM(amount),0) INTO v_split_sum FROM expense_split WHERE expense_id = NEW.expense_id;
-
-    IF ABS(v_total - v_split_sum) > 0.01 THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Tong split phai bang total_amount';
-    END IF;
-END$$
-
-CREATE TRIGGER TRG_CHECK_SPLIT_TOTAL_UPD
-AFTER UPDATE ON expense_split
-FOR EACH ROW
-BEGIN
-    DECLARE v_total DECIMAL(18,2);
-    DECLARE v_split_sum DECIMAL(18,2);
-
-    SELECT total_amount INTO v_total FROM expense WHERE expense_id = NEW.expense_id;
-    SELECT IFNULL(SUM(amount),0) INTO v_split_sum FROM expense_split WHERE expense_id = NEW.expense_id;
-
-    IF ABS(v_total - v_split_sum) > 0.01 THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Tong split phai bang total_amount';
-    END IF;
-END$$
-DELIMITER ;
 
 -- ============================================================
 -- 13. DEBT (Ghi nhận nợ sinh ra từ Expense)

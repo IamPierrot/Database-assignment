@@ -225,6 +225,11 @@ DELIMITER $$
 -- ============================================================
 -- TRIGGER 1
 -- ============================================================
+DROP TRIGGER IF EXISTS TRG_SPLIT_USER_IN_GROUP;
+DROP TRIGGER IF EXISTS TRG_SPLIT_USER_IN_GROUP_UPD;
+DROP TRIGGER IF EXISTS TRG_SPLIT_TOTAL_WITHIN_LIMIT;
+DROP TRIGGER IF EXISTS TRG_SPLIT_TOTAL_WITHIN_LIMIT_UPD;
+
 CREATE TRIGGER IF NOT EXISTS TRG_SPLIT_USER_IN_GROUP
 BEFORE INSERT ON expense_split
 FOR EACH ROW
@@ -271,7 +276,7 @@ END$$
 -- ============================================================
 -- TRIGGER 2
 -- ============================================================
-CREATE TRIGGER IF NOT EXISTS TRG_CHECK_SPLIT_TOTAL
+CREATE TRIGGER IF NOT EXISTS TRG_SPLIT_TOTAL_WITHIN_LIMIT
 AFTER INSERT ON expense_split
 FOR EACH ROW
 BEGIN
@@ -286,13 +291,13 @@ BEGIN
     FROM expense_split
     WHERE expense_id = NEW.expense_id;
 
-    IF ABS(v_total - v_split_sum) > 0.01 THEN
+    IF v_split_sum - v_total > 0.01 THEN
         SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Tong split phai bang total_amount';
+        SET MESSAGE_TEXT = 'Tong split khong duoc vuot qua total_amount';
     END IF;
 END$$
 
-CREATE TRIGGER IF NOT EXISTS TRG_CHECK_SPLIT_TOTAL_UPD
+CREATE TRIGGER IF NOT EXISTS TRG_SPLIT_TOTAL_WITHIN_LIMIT_UPD
 AFTER UPDATE ON expense_split
 FOR EACH ROW
 BEGIN
@@ -307,9 +312,9 @@ BEGIN
     FROM expense_split
     WHERE expense_id = NEW.expense_id;
 
-    IF ABS(v_total - v_split_sum) > 0.01 THEN
+    IF v_split_sum - v_total > 0.01 THEN
         SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Tong split phai bang total_amount';
+        SET MESSAGE_TEXT = 'Tong split khong duoc vuot qua total_amount';
     END IF;
 END$$
 
