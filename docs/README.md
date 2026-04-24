@@ -10,6 +10,7 @@
 - Build server: `dotnet build server/server.csproj`
 - Chạy server: `dotnet run --project server/server.csproj`
 - Swagger: `http://localhost:5133/docs` (khi chạy môi trường Development)
+- Route docs cho UI: `docs/API_ROUTES_UI.md`
 
 ## Kiến trúc server
 
