@@ -7,6 +7,8 @@ public class AccountModel
     public decimal Balance { get; set; }
     public int UserId { get; set; }
     public int AccTypeId { get; set; }
+    public string? AccTypeName { get; set; }
+    public string? AccTypeDescription { get; set; }
 }
 
 public class CreateAccountRequest

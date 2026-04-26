@@ -20,9 +20,16 @@ CREATE PROCEDURE sp_GetAccountsByUser(
     IN p_user_id INT
 )
 BEGIN
-    SELECT account_id, account_name, balance, user_id, acc_type_id
-    FROM account
-    WHERE user_id = p_user_id
+    SELECT a.account_id,
+           a.account_name,
+           a.balance,
+           a.user_id,
+           a.acc_type_id,
+           at.type_name,
+           at.description AS acc_type_description
+    FROM account a
+    INNER JOIN account_type at ON a.acc_type_id = at.acc_type_id
+    WHERE a.user_id = p_user_id
     ORDER BY account_id DESC;
 END$$
 
@@ -31,10 +38,17 @@ CREATE PROCEDURE sp_GetAccountById(
     IN p_account_id INT
 )
 BEGIN
-    SELECT account_id, account_name, balance, user_id, acc_type_id
-    FROM account
-    WHERE user_id = p_user_id
-      AND account_id = p_account_id
+        SELECT a.account_id,
+                     a.account_name,
+                     a.balance,
+                     a.user_id,
+                     a.acc_type_id,
+                     at.type_name,
+                     at.description AS acc_type_description
+        FROM account a
+        INNER JOIN account_type at ON a.acc_type_id = at.acc_type_id
+        WHERE a.user_id = p_user_id
+            AND a.account_id = p_account_id
     LIMIT 1;
 END$$
 
