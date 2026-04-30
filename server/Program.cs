@@ -5,19 +5,18 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ✅ MVC + API
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// services của bạn giữ nguyên
 builder.Services.AddSingleton<IMySqlConnectionFactory, MySqlConnectionFactory>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<ITransactionService, TransactionService>();
 builder.Services.AddScoped<IGroupService, GroupService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IBudgetService, BudgetService>();
 builder.Services.AddScoped<ISpendingService, SpendingService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
@@ -60,15 +59,13 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseStaticFiles(); // 👈 thêm
+app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
-// API
 app.MapControllers();
 
-// MVC (cshtml)
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}"

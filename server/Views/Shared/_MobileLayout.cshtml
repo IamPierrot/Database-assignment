@@ -23,7 +23,7 @@
 
                 @RenderBody() 
                 @{
-                    string currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+                    string currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
                 }
                 <nav class="bottom-nav">
 

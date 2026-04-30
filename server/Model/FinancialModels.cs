@@ -112,6 +112,25 @@ public class UpdateCategoryRequest
     public int? BudgetId { get; set; }
 }
 
+public class BudgetModel
+{
+    public int BudgetId { get; set; }
+    public decimal LimitAmount { get; set; }
+    public string Period { get; set; } = string.Empty;
+}
+
+public class CreateBudgetRequest
+{
+    public decimal LimitAmount { get; set; }
+    public string Period { get; set; } = string.Empty;
+}
+
+public class UpdateBudgetRequest
+{
+    public decimal LimitAmount { get; set; }
+    public string Period { get; set; } = string.Empty;
+}
+
 public class CategoryTypeModel
 {
     public int CateTypeId { get; set; }

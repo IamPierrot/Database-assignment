@@ -208,6 +208,25 @@ Validation highlights:
 
 ---
 
+## Budgets routes (protected)
+
+- `GET /budgets`
+- `GET /budgets/{id}`
+- `POST /budgets`
+- `PUT /budgets/{id}`
+- `DELETE /budgets/{id}`
+
+`POST/PUT /budgets` body:
+
+```json
+{
+    "limitAmount": 5000000,
+    "period": "monthly"
+}
+```
+
+---
+
 ## Expenses routes (protected)
 
 - `GET /expenses`
