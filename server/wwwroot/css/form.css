@@ -1,0 +1,91 @@
+/* Container nội dung */
+.auth-page {
+    padding: 30px 24px;
+    display: flex;
+    flex-direction: column;
+    min-height: 800px;
+    background-color: #ffffff;
+}
+
+/* Logo & Welcome */
+.auth-header {
+    text-align: center;
+    margin-bottom: 40px;
+    margin-top: 20px;
+}
+.auth-header img {
+    width: 64px;
+    border-radius: 16px;
+    margin-bottom: 16px;
+}
+.auth-header h2 {
+    font-size: 24px;
+    font-weight: 800;
+    color: #102a43;
+    margin: 0;
+}
+.auth-header p {
+    font-size: 14px;
+    color: #627d98;
+    margin-top: 8px;
+}
+
+/* Form Styles */
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.input-group label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #486581;
+    margin-left: 4px;
+}
+.input-field {
+    background: #f0f7ff;
+    border: 2px solid transparent;
+    border-radius: 16px;
+    padding: 14px 16px;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.3s ease;
+}
+.input-field:focus {
+    border-color: #2e7d32;
+    background: #ffffff;
+}
+
+/* Buttons */
+.btn-primary {
+    background: #1b5e20;
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 16px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    box-shadow: 0 8px 16px rgba(27, 94, 32, 0.2);
+}
+.btn-primary:active { transform: scale(0.98); }
+
+/* Toggle Link */
+.auth-footer {
+    margin-top: 60px;
+    text-align: center;
+    padding-bottom: 20px;
+    font-size: 14px;
+    color: #627d98;
+}
+.auth-footer a {
+    color: #2e7d32;
+    font-weight: 700;
+    text-decoration: none;
+}

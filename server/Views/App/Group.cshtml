@@ -1,0 +1,98 @@
+@{
+    Layout = "_MobileLayout";
+}
+
+<link rel="stylesheet" href="~/css/group.css" />
+
+<div class="groups-page">
+    <div style="padding: 20px 20px 10px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h2 style="font-weight: 800; color: #1a202c; margin: 0;">Groups</h2>
+            <p style="font-size: 12px; color: #718096; margin: 4px 0 0;">Split bills effortlessly</p>
+        </div>
+        <button style="background: #1b5e20; color: white; border: none; padding: 8px 14px; border-radius: 12px; font-weight: 600; font-size: 13px;">
+            <i class="fa-solid fa-plus"></i> Create New Group
+        </button>
+    </div>
+
+    <div class="swiper mySwiper">
+        <div class="swiper-wrapper">
+            <div class="swiper-slide">
+                <div class="group-card active">
+                    <div style="display: flex; justify-content: space-between;">
+                        <div class="icon-box"><i class="fa-solid fa-house-user"></i></div>
+                        <span style="font-size: 10px; font-weight: 800; color: #2e7d32; letter-spacing: 0.5px;">ACTIVE</span>
+                    </div>
+                    <h3 style="font-weight: 700; color: #2d3748; margin: 0;">Roommates</h3>
+                    <p style="font-size: 12px; color: #a0aec0; margin: 4px 0 12px;"><i class="fa-solid fa-users"></i> 3 members</p>
+                    <div style="font-size: 10px; color: #a0aec0; font-weight: 700; text-transform: uppercase;">Total Spent</div>
+                    <div style="font-size: 20px; font-weight: 800; color: #1a202c;">$1,240.50</div>
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <div class="group-card">
+                    <div class="icon-box" style="background:#eef2ff; color:#4361ee;"><i class="fa-solid fa-plane-up"></i></div>
+                    <h3 style="font-weight: 700; color: #2d3748; margin: 0;">Bali Trip</h3>
+                    <p style="font-size: 12px; color: #a0aec0; margin: 4px 0 12px;"><i class="fa-solid fa-users"></i> 6 members</p>
+                    <div style="font-size: 10px; color: #a0aec0; font-weight: 700; text-transform: uppercase;">Total Spent</div>
+                    <div style="font-size: 20px; font-weight: 800; color: #1a202c;">$4,820.00</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="group-tabs">
+        <div class="tab-btn active">Expenses</div>
+        <div class="tab-btn">Members</div>
+        <div class="tab-btn">Debts</div>
+    </div>
+
+    <div class="section-box">
+        <div class="section-header">
+            <h4 style="font-weight:700; color:#1a202c; margin:0;">Recent Expenses</h4>
+            <span style="color:#2e7d32; font-size:12px; font-weight:700;">See All</span>
+        </div>
+        <div class="transaction-list">
+            <div class="member-item">
+                <div class="trans-icon-box bg-gray-light" style="color:#e53e3e; background:#fff5f5;"><i class="fa-solid fa-utensils"></i></div>
+                <div style="flex:1;">
+                    <h5 style="margin:0; font-size:14px; font-weight:700;">Dinner at Joe's</h5>
+                    <p style="margin:0; font-size:11px; color:#a0aec0;">Paid by <span style="font-weight:600; color:#4a5568;">You</span></p>
+                </div>
+                <div style="font-weight:800; color:#e53e3e;">-$84.00</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-box">
+        <h4 style="font-weight:700; color:#1a202c; margin:0 0 16px;">Group Members</h4>
+        <div class="member-item">
+            <img src="https://ui-avatars.com/api/?name=Sarah+Jenkins" class="member-avatar">
+            <div style="flex:1;"><h5 style="margin:0; font-size:14px; font-weight:700;">Sarah Jenkins</h5><p style="margin:0; font-size:11px; color:#a0aec0;">Admin</p></div>
+            <i class="fa-solid fa-user-minus" style="color:#cbd5e0; font-size:14px;"></i>
+        </div>
+        <div style="border: 2px dashed #edf2f7; border-radius: 12px; padding: 10px; text-align: center; color: #a0aec0; font-size: 13px; font-weight: 600;">
+            <i class="fa-solid fa-user-plus"></i> Add New Member
+        </div>
+    </div>
+
+    <div class="section-box">
+        <h4 style="font-weight:700; color:#1a202c; margin:0 0 16px;">Settlement Progress</h4>
+        <div class="settlement-item">
+            <div class="settlement-info">
+                <div><p style="font-size:11px; color:#718096; margin:0;">Alex owes You</p><h5 style="margin:0; font-size:16px; font-weight:800;">$52.00</h5></div>
+                <span style="font-size:11px; font-weight:800; color:#2e7d32;">50% PAID</span>
+            </div>
+            <div class="progress-bg"><div class="progress-bar" style="width: 50%; background: #2e7d32;"></div></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Khởi tạo Swiper cuộn ngang
+    var swiper = new Swiper(".mySwiper", {
+        slidesPerView: 1.2, // Hiển thị 1.2 card để người dùng biết là cuộn ngang được
+        spaceBetween: 16,
+        centeredSlides: false,
+    });
+</script>

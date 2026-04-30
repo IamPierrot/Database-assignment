@@ -1,0 +1,73 @@
+@{
+    Layout = "_MobileLayout";
+}
+
+<!-- Add account -->
+
+<link rel="stylesheet" href="~/css/form.css" />
+
+<div class="auth-page">
+    <div class="auth-header">
+        <div class="back-btn" onclick="history.back()" style="position:absolute; left:20px; cursor:pointer;">
+            <i class="fa-solid fa-chevron-left"></i>
+        </div>
+        <h2>New Account</h2>
+        <p>Add a new payment method</p>
+    </div>
+
+    <form id="add-account-form" class="auth-form">
+        <div class="input-group">
+            <label>ACCOUNT NAME</label>
+            <input type="text" id="accountName" class="input-field" placeholder="e.g. My Wallet, Techcombank" required>
+        </div>
+
+        <div class="input-group">
+            <label>ACCOUNT TYPE</label>
+            <select id="accTypeId" class="input-field" style="appearance: none;">
+                <option value="1">Cash (Tiền mặt)</option>
+                <option value="2">Bank (Ngân hàng)</option>
+                <option value="3">Credit Card (Thẻ tín dụng)</option>
+                <option value="4">E-Wallet (Ví điện tử)</option>
+                <option value="5">Other</option>
+            </select>
+        </div>
+
+        <div class="info-note" style="font-size:12px; color:#9e9e9e; padding:10px;">
+            <i class="fa-solid fa-circle-info"></i> Số dư ban đầu mặc định sẽ là $0. Bạn có thể thêm giao dịch 'Income' để tăng số dư.
+        </div>
+
+        <button type="submit" class="btn-primary">Create Account</button>
+    </form>
+</div>
+
+<script>
+// Bạn có thể đặt đoạn này vào trong thẻ <script> cuối file AddAccount.cshtml
+document.getElementById('add-account-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const accountData = {
+        accountName: document.getElementById('accountName').value,
+        accTypeId: parseInt(document.getElementById('accTypeId').value) // Ép kiểu về số nguyên
+    };
+
+    try {
+        // Sử dụng apiClient đã viết ở các bước trước để có sẵn Token
+        const response = await apiClient.fetch('/accounts', {
+            method: 'POST',
+            body: JSON.stringify(accountData)
+        });
+
+        if (response.ok) {
+            alert('Tạo tài khoản thành công!');
+            // Chuyển hướng về trang Profile để xem danh sách mới
+            window.location.href = '/Dashboard/Profile';
+        } else {
+            const error = await response.json();
+            alert('Lỗi: ' + (error.message || 'Không thể tạo tài khoản'));
+        }
+    } catch (err) {
+        console.error('Lỗi kết nối:', err);
+        alert('Đã xảy ra lỗi hệ thống.');
+    }
+});
+</script>

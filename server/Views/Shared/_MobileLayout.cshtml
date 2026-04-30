@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - MoneyMate</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <link rel="stylesheet" href="~/css/mobile-frame.css" />
+</head>
+<body>
+    <div class="simulator-wrapper">
+        <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="phone-content">
+                <header class="header">
+                    <div class="logo-section">
+                        <img src="https://ui-avatars.com/api/?name=MM&background=2e7d32&color=fff" width="30" style="border-radius: 8px;">
+                        <span class="logo-text">MoneyMate</span>
+                    </div>
+                    <i class="fa-regular fa-bell notification-icon"></i>
+                </header>
+
+                @RenderBody() 
+                @{
+                    string currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+                }
+                <nav class="bottom-nav">
+
+                    <a asp-controller="App" asp-action="Index"
+                    class="nav-item @(currentAction == "Index" ? "active" : "")">
+                        <i class="fa-solid fa-house"></i>
+                        <span>Home</span>
+                    </a>
+
+                    <a asp-controller="App" asp-action="Activity"
+                    class="nav-item @(currentAction == "Activity" ? "active" : "")">
+                        <i class="fa-solid fa-receipt"></i>
+                        <span>Activity</span>
+                    </a>
+
+                    <a asp-controller="App" asp-action="Category"
+                    class="nav-item @(currentAction == "Category" ? "active" : "")">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>Category</span>
+                    </a>
+
+                    <a asp-controller="App" asp-action="Group"
+                    class="nav-item @(currentAction == "Group" ? "active" : "")">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Group</span>
+                    </a>
+
+                    <a asp-controller="App" asp-action="Budget"
+                    class="nav-item @(currentAction == "Budget" ? "active" : "")">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Budget</span>
+                    </a>
+
+                    <a asp-controller="App" asp-action="Profile"
+                    class="nav-item @(currentAction == "Profile" ? "active" : "")">
+                        <i class="fa-solid fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+
+                </nav>
+            </div>
+        </div>
+    </div>
+</body>
+    <script src="~/js/api-client.js"></script>
+</html>

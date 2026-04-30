@@ -1,0 +1,193 @@
+@{
+    Layout = "_MobileLayout";
+}
+
+<link rel="stylesheet" href="~/css/category.css" />
+
+<div class="mgmt-page">
+    <div class="header-box">
+        <h2>Categories</h2>
+    </div>
+
+    <!-- TABS ĐIỀU HƯỚNG -->
+    <div class="modal-tabs">
+        <button class="tab-btn active" onclick="switchTab('list')">List</button>
+        <button class="tab-btn" onclick="switchTab('add-cate')">+ Category</button>
+        <button class="tab-btn" onclick="switchTab('add-type')">+ Category type</button>
+    </div>
+
+    <!-- TAB 1: DANH SÁCH & PROGRESS -->
+    <div id="tab-list" class="tab-content active">
+        <div id="category-display-container">Loading data...</div>
+    </div>
+
+    <!-- TAB 2: THÊM CATEGORY -->
+    <div id="tab-add-cate" class="tab-content">
+        <form id="form-new-category">
+            <div class="input-group">
+                <label>Category name</label>
+                <input type="text" id="catName" placeholder="Ví dụ: Ăn uống, Di chuyển" required>
+            </div>
+            <div class="input-group">
+                <label>Budget ID</label>
+                <input type="number" id="catBudget" placeholder="Nhập ID ngân sách (nếu có)">
+            </div>
+            <div class="input-group">
+                <label>Icon</label>
+                <div class="icon-selector">
+                    <input type="radio" name="catIcon" value="fa-solid fa-utensils" id="c1">
+                    <label for="c1"><i class="fa-solid fa-utensils"></i></label>
+                    <input type="radio" name="catIcon" value="fa-solid fa-car" id="c2">
+                    <label for="c2"><i class="fa-solid fa-car"></i></label>
+                    <input type="radio" name="catIcon" value="fa-solid fa-cart-shopping" id="c3">
+                    <label for="c3"><i class="fa-solid fa-cart-shopping"></i></label>
+                    <input type="radio" name="catIcon" value="fa-solid fa-film" id="c4">
+                    <label for="c4"><i class="fa-solid fa-film"></i></label>
+                    <input type="radio" name="catIcon" value="fa-solid fa-house" id="c5">
+                    <label for="c5"><i class="fa-solid fa-house"></i></label>
+                    <input type="radio" name="catIcon" value="fa-solid fa-heart-pulse" id="c6">
+                    <label for="c6"><i class="fa-solid fa-heart-pulse"></i></label>
+                    <input type="radio" name="catIcon" value="fa-solid fa-book" id="c7">
+                    <label for="c7"><i class="fa-solid fa-book"></i></label>
+                    <input type="radio" name="catIcon" value="fa-solid fa-money-bill-wave" id="c8">
+                    <label for="c8"><i class="fa-solid fa-money-bill-wave"></i></label>
+                    <input type="radio" name="catIcon" value="fa-solid fa-chart-line" id="c9">
+                    <label for="c9"><i class="fa-solid fa-chart-line"></i></label>
+                    <input type="radio" name="catIcon" value="fa-solid fa-piggy-bank" id="c10">
+                    <label for="c10"><i class="fa-solid fa-piggy-bank"></i></label>
+                    <input type="radio" name="catIcon" value="fa-solid fa-file-invoice" id="c11">
+                    <label for="c11"><i class="fa-solid fa-file-invoice"></i></label>
+                    <input type="radio" name="catIcon" value="fa-solid fa-bolt" id="c12">
+                    <label for="c12"><i class="fa-solid fa-bolt"></i></label>
+                </div>
+            </div>
+            <button type="submit" class="btn-save">Create Category</button>
+        </form>
+    </div>
+
+    <!-- TAB 3: THÊM TYPE -->
+    <div id="tab-add-type" class="tab-content">
+        <form id="form-new-type">
+            <div class="input-group">
+                <label>Belong to category?</label>
+                <select id="parentCatId" required></select>
+            </div>
+            <div class="input-group">
+                <label>Category type name</label>
+                <input type="text" id="typeName" placeholder="Ví dụ: Ăn sáng, Cafe..." required>
+            </div>
+            <div class="input-group">
+                <label>Detail description</label>
+                <input type="text" id="typeDesc" placeholder="Enter detailed notes for this type">
+            </div>
+            <button type="submit" class="btn-save">Create Category Type</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    let categories = [];
+    let categoryTypes = {}; // Map theo categoryId
+    // Ngân sách fix cứng để demo theo image_2c343a.png
+    const dummyBudgets = {
+        1: { spent: 245000, total: 200000 },
+        2: { spent: 108000, total: 150000 }
+    };
+
+    async function loadAllData() {
+        const res = await apiClient.fetch('/categories'); //
+        if (res.ok) {
+            categories = await res.json();
+            
+            // Load types cho từng category
+            for (const cat of categories) {
+                const resType = await apiClient.fetch(`/categories/${cat.categoryId}/types`); //
+                if (resType.ok) categoryTypes[cat.categoryId] = await resType.json();
+            }
+            renderUI();
+            populateSelect();
+        }
+    }
+
+    function renderUI() {
+        const container = document.getElementById('category-display-container');
+        container.innerHTML = categories.map(cat => {
+            const budget = dummyBudgets[cat.categoryId] || { spent: 50000, total: 100000 };
+            const percent = Math.min((budget.spent / budget.total) * 100, 100);
+            const isOver = budget.spent > budget.total;
+            const subTypes = categoryTypes[cat.categoryId] || [];
+
+            return `
+            <div class="cate-card" onclick="this.classList.toggle('active')">
+                <div class="cate-header">
+                    <div class="cate-left">
+                        <div class="icon-box" style="background: ${isOver ? '#fff1f0' : '#e6f7ff'}; color: ${isOver ? '#f5222d' : '#1890ff'};">
+                            <i class="${getIconClass(cat.icon)}"></i>
+                        </div>
+                        <div class="cate-info">
+                            <h4>${cat.categoryName}</h4>
+                            <p>$${budget.spent.toLocaleString()} / $${budget.total.toLocaleString()} spent</p>
+                        </div>
+                    </div>
+                    <div class="cate-status ${isOver ? 'status-over' : 'status-left'}">
+                        ${isOver ? `Over by $${(budget.spent - budget.total).toLocaleString()}` : `$${(budget.total - budget.spent).toLocaleString()} left`}
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill ${isOver ? 'bg-red' : 'bg-blue'}" style="width: ${percent}%;"></div>
+                </div>
+                ${subTypes.length > 0 ? `
+                    <div class="cate-dropbox">
+                        <p style="font-size: 11px; font-weight: 800; color: #9eb1c1; text-transform: uppercase; margin-bottom: 8px;">Loại nhỏ & Mô tả</p>
+                        ${subTypes.map(t => `
+                            <div class="type-item">
+                                <span class="type-name">${t.typeName}</span>
+                                <span class="type-desc">${t.description || 'Không có mô tả cho mục này.'}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : ''}
+            </div>`;
+        }).join('');
+    }
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(`tab-${tabId}`).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    function populateSelect() {
+        const select = document.getElementById('parentCatId');
+        select.innerHTML = categories.map(c => `<option value="${c.categoryId}">${c.categoryName}</option>`).join('');
+    }
+
+    function getIconClass(dbIcon) {
+        const map = { 'food_icon.png': 'fa-solid fa-utensils', 'car_icon.png': 'fa-solid fa-car', 'cart_icon.png': 'fa-solid fa-cart-shopping', 'movie_icon.png': 'fa-solid fa-film' };
+        return map[dbIcon] || 'fa-solid fa-money-bill-wave';
+    }
+
+    // --- XỬ LÝ FORM SUBMIT ---
+    document.getElementById('form-new-category').onsubmit = async (e) => {
+        e.preventDefault();
+        const iconInput = document.querySelector('input[name="catIcon"]:checked');
+        const payload = { 
+            categoryName: document.getElementById('catName').value, 
+            icon: iconInput ? iconInput.value : 'fa-solid fa-money-bill-wave',
+            budgetId: document.getElementById('catBudget').value ? parseInt(document.getElementById('catBudget').value) : null 
+        };
+        const res = await apiClient.fetch('/categories', { method: 'POST', body: JSON.stringify(payload) }); //
+        if (res.ok) { alert("Created!"); loadAllData(); switchTab('list'); }
+    };
+
+    document.getElementById('form-new-type').onsubmit = async (e) => {
+        e.preventDefault();
+        const catId = document.getElementById('parentCatId').value;
+        const payload = { typeName: document.getElementById('typeName').value, description: document.getElementById('typeDesc').value };
+        const res = await apiClient.fetch(`/categories/${catId}/types`, { method: 'POST', body: JSON.stringify(payload) }); //
+        if (res.ok) { alert("Created!"); loadAllData(); switchTab('list'); }
+    };
+
+    document.addEventListener('DOMContentLoaded', loadAllData);
+</script>

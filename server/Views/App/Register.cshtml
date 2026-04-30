@@ -1,0 +1,74 @@
+@{
+    Layout = "_MobileLayout";
+}
+
+<!-- TODO: validate -->
+
+<link rel="stylesheet" href="~/css/form.css" />
+
+<div class="auth-page" style="overflow-y: auto;">
+    <div class="auth-header" style="margin-bottom: 24px;">
+        <h2>Create Account</h2>
+        <p>Start your journey with MoneyMate</p>
+    </div>
+
+    <form class="auth-form" method="post" action="/auth/register">
+        <div class="input-group">
+            <label>USERNAME</label>
+            <input type="text" name="username" class="input-field" placeholder="user1" required>
+        </div>
+
+        <div class="input-group">
+            <label>EMAIL ADDRESS</label>
+            <input type="email" name="email" class="input-field" placeholder="user@example.com" required>
+        </div>
+
+        <div class="input-group">
+            <label>PHONE NUMBER</label>
+            <input type="tel" name="userPhone" class="input-field" placeholder="0901234567">
+        </div>
+
+        <div class="input-group">
+            <label>PASSWORD</label>
+            <input type="password" name="password" class="input-field" placeholder="include at least 1 uppercase letter, 1 lowercase letter, 1 number and 1 special character" required>
+        </div>
+
+        <input type="hidden" name="avatar" value="default-avatar.png">
+
+        <button type="submit" class="btn-primary" style="margin-top: 5px;">Create Account</button>
+    </form>
+
+    <div class="auth-footer">
+        Already have an account? <a href="/App/Login">Login</a>
+    </div>
+</div>
+
+<script>
+document.querySelector('.auth-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData.entries());
+
+    try {
+        const response = await fetch('/auth/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+
+        if (response.ok) {
+            const result = await response.json();
+            window.location.href = '/App/Login';
+        } else {
+            const error = await response.json();
+            alert('Lỗi: ' + (error.message || 'Sai tài khoản hoặc mật khẩu'));
+        }
+    } catch (err) {
+        console.error('Lỗi hệ thống:', err);
+    }
+});
+</script>

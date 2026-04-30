@@ -1,0 +1,345 @@
+/* Container chính */
+.home-page {
+    padding: 16px;
+    background-color: #f8f9ff;
+    min-height: 800px;
+}
+
+/* Header chào mừng */
+.welcome-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+.user-greet { display: flex; align-items: center; gap: 12px; }
+.avatar-sm { width: 40px; height: 40px; border-radius: 50%; }
+.greet-text p { font-size: 11px; color: #9e9e9e; margin: 0; }
+.greet-text h4 { font-size: 14px; font-weight: 700; color: #102a43; margin: 0; }
+
+/* Thẻ Tổng số dư (Mapping: SUM(balance) từ bảng account) */
+.balance-card {
+    background: #2e7d32;
+    border-radius: 20px;
+    padding: 24px;
+    color: white;
+    position: relative;
+    box-shadow: 0 10px 20px rgba(46, 125, 50, 0.2);
+    margin-bottom: 20px;
+}
+.balance-card .label { font-size: 12px; opacity: 0.8; font-weight: 600; }
+.balance-card .amount { font-size: 32px; font-weight: 800; margin: 12px 0; }
+.balance-card .trend {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(255,255,255,0.2); padding: 4px 10px;
+    border-radius: 20px; font-size: 11px; font-weight: 700;
+}
+.wallet-icon { position: absolute; top: 24px; right: 24px; opacity: 0.5; font-size: 20px; }
+
+/* Hàng nút chức năng */
+.action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.btn-action {
+    padding: 12px; border-radius: 12px; border: none; font-size: 13px;
+    font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-add { background: #1b5e20; color: white; }
+.btn-group { background: #e3f2fd; color: #1976d2; }
+
+/* Thẻ Thu nhập/Chi phí (Mapping: trans_type trong bảng transaction) */
+.stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.stat-card { background: white; padding: 16px; border-radius: 16px; }
+.stat-card .type { display: flex; align-items: center; gap: 8px; color: #9e9e9e; font-size: 12px; margin-bottom: 8px; }
+.stat-card.income .icon { color: #1976d2; }
+.stat-card.expense .icon { color: #d32f2f; }
+.stat-card .val { font-size: 18px; font-weight: 800; color: #102a43; }
+
+/* Tóm tắt nợ (Mapping: bảng debt) */
+.debt-card { background: white; border-radius: 20px; padding: 20px; margin-bottom: 20px; }
+.debt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.debt-item { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-radius: 12px; background: #fafafa; margin-bottom: 8px; }
+.debt-info { display: flex; align-items: center; gap: 12px; }
+.debt-indicator { width: 4px; height: 24px; border-radius: 4px; }
+.debt-label { font-size: 13px; font-weight: 600; color: #486581; }
+.debt-val { font-size: 14px; font-weight: 700; color: #102a43; }
+
+/* Spending Analysis (Biểu đồ cột CSS) */
+.chart-card { background: white; border-radius: 20px; padding: 20px 20px 30px 20px; margin-bottom: 20px; }
+.chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.chart-bars { display: flex; justify-content: space-between; align-items: flex-end; height: 100px; padding: 0 10px; }
+.bar { width: 12px; background: #e0e0e0; border-radius: 4px; position: relative; }
+.bar.active { background: #2e7d32; }
+.bar-label { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 9px; color: #9e9e9e; }
+
+/* Header của phần Recent Transactions */
+.recent-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 24px 0 16px 0;
+}
+.recent-header h3 {
+    font-size: 18px;
+    font-weight: 800;
+    color: #102a43;
+    margin: 0;
+}
+.recent-header .see-all {
+    font-size: 13px;
+    font-weight: 700;
+    color: #2e7d32;
+    text-decoration: none;
+}
+
+/* Danh sách thẻ giao dịch */
+.transaction-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.trans-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.trans-icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.trans-info h4 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #102a43;
+    margin: 0 0 4px 0;
+}
+.trans-info p {
+    font-size: 11px;
+    color: #9e9e9e;
+    margin: 0;
+}
+
+.trans-amount {
+    font-size: 15px;
+    font-weight: 800;
+}
+
+/* Màu sắc icon theo ảnh mẫu */
+.bg-blue-light { background: #eef2ff; color: #4361ee; }
+.bg-green-light { background: #ecfdf5; color: #10b981; }
+.bg-purple-light { background: #f5f3ff; color: #8b5cf6; }
+.bg-orange-light { background: #fff7ed; color: #f97316; }
+.bg-gray-light { background: #f8fafc; color: #64748b; }
+
+/* Màu sắc tiền tệ */
+.amt-negative { color: #d32f2f; }
+.amt-positive { color: #2e7d32; }
+
+
+/* Activity */
+.activity-page {
+    padding: 0 16px;
+    min-height: 800px;
+    background: #f8f9ff;
+}
+/* --- Search Section --- */
+.search-container {
+    padding: 10px 0;
+}
+.search-box {
+    display: flex;
+    align-items: center;
+    background: #f0f7ff; /* Màu xanh nhạt theo mẫu */
+    padding: 12px 16px;
+    border-radius: 16px;
+    gap: 12px;
+}
+.search-box input {
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 14px;
+    color: #486581;
+    width: 100%;
+}
+.search-box i { color: #9e9e9e; }
+
+/* --- Filter Chips --- */
+.filter-scroll {
+    display: flex;
+    gap: 10px;
+    padding: 12px 0;
+    overflow-x: auto;
+    scrollbar-width: none; /* Ẩn scrollbar Firefox */
+}
+.filter-scroll::-webkit-scrollbar { display: none; } /* Ẩn scrollbar Chrome */
+
+.filter-chip {
+    padding: 8px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    border: none;
+    cursor: pointer;
+}
+.chip-normal { background: #eef2ff; color: #4361ee; }
+.chip-active { background: #1b5e20!important; color: white!important; }
+
+/* --- Date Headers --- */
+.date-group-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+}
+.date-label { font-size: 14px; font-weight: 600; color: #486581; }
+.date-small { font-size: 12px; color: #9e9e9e; }
+
+/* --- Activity Footer --- */
+.activity-footer {
+    text-align: center;
+    padding: 40px 0;
+    color: #9e9e9e;
+    opacity: 0.6;
+}
+.activity-footer i { font-size: 24px; margin-bottom: 8px; display: block; }
+.activity-footer p { font-size: 12px; font-weight: 600; }
+
+/* Container của từng thẻ giao dịch */
+.trans-card {
+    background: white;
+    border-radius: 16px;
+    margin-bottom: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column; /* Quan trọng: Để dropdown nằm dưới thông tin chính */
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: 1px solid #f0f4f8;
+}
+
+/* Khi thẻ được active (nhấn vào) */
+.trans-card.active {
+    background: #ffffff;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    border-color: #2e7d32;
+}
+
+/* Phần thông tin chính (luôn hiện) */
+.trans-main-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+/* Vùng Dropdown (Mặc định ẩn) */
+.trans-details {
+    max-height: 0; /* Thu nhỏ về 0 */
+    overflow: hidden; /* Giấu nội dung */
+    transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
+    opacity: 0;
+    width: 100%;
+}
+
+/* Khi cha có class .active thì bung ra */
+.trans-card.active .trans-details {
+    max-height: 300px; /* Độ cao tối đa khi bung */
+    opacity: 1;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px dashed #eee;
+}
+
+/* Style cho các dòng thông tin bên trong */
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 13px;
+}
+.detail-label { color: #9e9e9e; font-weight: 600; }
+.detail-value { color: #102a43; font-weight: 700; }
+
+/* --- Overlay phủ nền --- */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(16, 42, 67, 0.6); /* Màu xanh đậm trong suốt */
+    backdrop-filter: blur(4px); /* Làm mờ nền phía sau */
+    z-index: 9999;
+    display: flex;
+    align-items: flex-end; /* Đưa modal xuống đáy màn hình giống mobile app */
+}
+
+/* --- Container chính của Modal --- */
+.modal-content {
+    background: #ffffff;
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    border-top-left-radius: 28px;
+    border-top-right-radius: 28px;
+    padding: 24px;
+    box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.1);
+    animation: slideUp 0.3s ease-out; /* Hiệu ứng trượt lên */
+}
+
+/* --- Hệ thống Tab điều hướng --- */
+.modal-tabs {
+    display: flex;
+    background: #f0f4f8;
+    border-radius: 14px;
+    padding: 4px;
+    margin-bottom: 24px;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 700;
+    color: #627d98;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: all 0.2s;
+}
+
+.tab-btn.active {
+    background: #ffffff;
+    color: #1b5e20;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* --- Header Modal --- */
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-header h3 {
+    font-size: 18px;
+    font-weight: 800;
+    color: #102a43;
+    margin: 0;
+}
+
+.close-btn {
+    font-size: 24px;
+    color: #9eb1c1;
+    cursor: pointer;
+}

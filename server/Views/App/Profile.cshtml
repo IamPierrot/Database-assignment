@@ -1,0 +1,136 @@
+@{
+    Layout = "_MobileLayout"; 
+}
+
+<link rel="stylesheet" href="~/css/profile.css" />
+
+<div class="profile-container">
+    <div class="profile-card">
+        <div class="avatar-wrapper">
+            <img src="" class="avatar-img">
+            <div class="edit-btn"><i class="fa-solid fa-pencil"></i></div>
+        </div>
+        <h2 class="user-name"></h2>
+        <p class="user-info"></p>
+        <p class="user-info"></p>
+    </div>
+
+    <div class="section-header">
+        <span class="section-title">Accounts Management</span>
+        <a asp-controller="App" asp-action="AddAccount" class="add-btn"><i class="fa-solid fa-circle-plus"></i> Add Account</a>
+    </div>
+
+    <div class="list-container">
+        
+    </div>
+
+    <div class="section-header">
+        <span class="section-title">Settings</span>
+    </div>
+
+    <div class="settings-group">
+        <div class="setting-item">
+            <div class="setting-icon"><i class="fa-solid fa-lock"></i></div>
+            <span class="setting-text">Change Password</span>
+            <i class="fa-solid fa-chevron-right chevron"></i>
+        </div>
+        <div class="setting-item">
+            <div class="setting-icon"><i class="fa-solid fa-bell"></i></div>
+            <span class="setting-text">Notification Settings</span>
+            <i class="fa-solid fa-chevron-right chevron"></i>
+        </div>
+        <div class="setting-item">
+            <div class="setting-icon"><i class="fa-solid fa-right-from-bracket" style="color: #d32f2f;"></i></div>
+            <span class="setting-text logout">Logout</span>
+            <i class="fa-solid fa-chevron-right chevron"></i>
+        </div>
+    </div>
+</div>
+<script>
+function getAccountStyle(typeId) {
+    const styles = {
+        'cash': { icon: 'fa-wallet', bg: '#e8f5e9', color: '#2e7d32', name: 'Cash' }, // cash
+        'bank': { icon: 'fa-building-columns', bg: '#e3f2fd', color: '#1976d2', name: 'Bank' }, // bank
+        'credit_card': { icon: 'fa-credit-card', bg: '#fff3e0', color: '#f57c00', name: 'Credit Card' }, // credit_card
+        'e_wallet': { icon: 'fa-mobile-screen-button', bg: '#f3e5f5', color: '#7b1fa2', name: 'E-Wallet' }, // e_wallet
+        'other': { icon: 'fa-ellipsis', bg: '#f5f5f5', color: '#616161', name: 'Other' } // other
+    };
+
+    return styles[typeId] || styles['other'];
+}
+
+async function loadUserProfile() {
+    // Bước 1: Lấy thông tin tóm tắt từ /auth/me
+    const resMe = await apiClient.fetch('/auth/me'); 
+    
+    if (resMe.ok) {
+        const userSummary = await resMe.json();
+        const userId = userSummary.userId; // Lấy ID của mình
+
+        // Bước 2: Gọi /users/{id} để lấy thông tin chi tiết (như userPhone)
+        const resDetail = await apiClient.fetch(`/users/${userId}`); 
+        
+        if (resDetail.ok) {
+            const userDetail = await resDetail.json();
+            
+            // Đổ dữ liệu vào UI
+            document.querySelector('.user-name').innerText = userDetail.username;
+            document.querySelector('.user-info:nth-of-type(1)').innerText = userDetail.email;
+            document.querySelector('.user-info:nth-of-type(2)').innerText = userDetail.userPhone || 'N/A';
+            
+            if (userDetail.avatar) {
+                document.querySelector('.avatar-img').src = userDetail.avatar;
+            }
+        }
+    }
+}
+
+async function loadUserAccounts() {
+    const res = await apiClient.fetch('/accounts');
+    if (res.ok) {
+        const accounts = await res.json();
+        const container = document.querySelector('.list-container');
+        container.innerHTML = '';
+        
+        accounts.forEach(acc => {
+            const style = getAccountStyle(acc.accTypeName);
+            container.innerHTML += `
+                <div class="item-card">
+                    <div class="icon-box" style="background-color: ${style.bg}; color: ${style.color};">
+                        <i class="fa-solid ${style.icon}"></i>
+                    </div>
+                    <div class="item-content">
+                        <div class="item-title">${acc.accountName} ● ${style.name}</div>
+                        <div class="item-sub">${acc.accTypeDescription}</div>
+                    </div>
+                    <div class="item-value">${acc.balance.toLocaleString()}</div>
+                </div>
+            `;
+        });
+    }
+}
+
+function initSettingsEvents() {
+    // Xử lý Đăng xuất
+    const logoutBtn = document.querySelector('.setting-item:last-child');
+    logoutBtn.addEventListener('click', () => {
+        localStorage.clear(); // Xóa sạch Token và dữ liệu tạm
+        window.location.href = '/App/Login';
+    });
+
+    // Chuyển hướng đổi mật khẩu (Nếu cần)
+    const changePassBtn = document.querySelector('.setting-item:first-child');
+    changePassBtn.addEventListener('click', () => {
+        // Có thể mở Modal hoặc chuyển trang PUT /users/{id}/password
+        alert('Tính năng đổi mật khẩu đang được thực hiện!');
+    });
+}
+
+// Chạy tất cả khi trang web load xong
+document.addEventListener('DOMContentLoaded', () => {
+    loadUserProfile();
+    loadUserAccounts();
+    initSettingsEvents();
+});
+</script>
+
