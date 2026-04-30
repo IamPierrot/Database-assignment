@@ -1,136 +1,289 @@
 @{
-    Layout = "_MobileLayout"; 
+    Layout = "_MobileLayout";
 }
 
-<link rel="stylesheet" href="~/css/profile.css" />
+<style>
+/* --- CSS PROFILE --- */ .profile-container { padding: 20px; padding-bottom: 100px; background-color: #f8fafc; min-height: 100vh; } .profile-card { background: white; border-radius: 24px; padding: 24px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 24px; cursor: pointer; } .avatar-wrapper { position: relative; width: 100px; height: 100px; margin: 0 auto 15px; border-radius: 50%; border: 3px solid #1b5e20; padding: 3px; } .avatar-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #eee; } .edit-btn { position: absolute; bottom: 0; right: 0; background: #1b5e20; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; border: 2px solid white; } .user-name { font-size: 20px; font-weight: 800; color: #102a43; margin-bottom: 5px; } .user-info { font-size: 14px; color: #627d98; margin: 2px 0; } .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; margin-top: 10px; } .section-title { font-size: 16px; font-weight: 800; color: #102a43; } .add-btn { font-size: 14px; color: #1b5e20; font-weight: 700; text-decoration: none; } .list-container { margin-bottom: 24px; } .item-card { background: white; border-radius: 18px; padding: 15px; display: flex; align-items: center; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); } .icon-box { width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-right: 15px; } .item-content { flex: 1; } .item-title { font-size: 14px; font-weight: 700; color: #102a43; } .item-sub { font-size: 12px; color: #829ab1; } .item-value { font-size: 15px; font-weight: 800; color: #102a43; } .settings-group { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.03); } .setting-item { display: flex; align-items: center; padding: 16px 20px; cursor: pointer; border-bottom: 1px solid #f0f4f8; transition: background 0.2s; } .setting-item:last-child { border-bottom: none; } .setting-item:active { background-color: #f8fafc; } .setting-icon { width: 35px; font-size: 18px; color: #486581; } .setting-text { flex: 1; font-size: 14px; font-weight: 600; color: #334e68; } .chevron { font-size: 12px; color: #bcccdc; } /* --- MODAL STYLE --- */ .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(16, 42, 67, 0.6); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 2000; } .modal-content { background: white; width: 400px; padding: 24px; border-radius: 24px; animation: modalFadeIn 0.3s ease; } .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; } .modal-header h3 { font-size: 18px; font-weight: 800; color: #102a43; margin: 0; } .close-modal { font-size: 24px; color: #9eb1c1; cursor: pointer; } .modal-input { width: calc(100% - 30px); background: #f0f4f8; border: 2px solid transparent; border-radius: 12px; padding: 12px 15px; font-size: 14px; margin-bottom: 15px; outline: none; } .modal-input:focus { border-color: #1b5e20; background: white; } .btn-save-modal { width: 100%; padding: 14px; background: #1b5e20; color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; } .btn-save-modal:disabled { background: #bcccdc; } @@keyframes modalFadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+</style>
 
 <div class="profile-container">
     <div class="profile-card">
         <div class="avatar-wrapper">
-            <img src="" class="avatar-img">
-            <div class="edit-btn"><i class="fa-solid fa-pencil"></i></div>
+            <img src="" class="avatar-img" id="displayAvatar">
+            <div class="edit-btn"><i class="fa-solid fa-camera"></i></div>
         </div>
-        <h2 class="user-name"></h2>
-        <p class="user-info"></p>
-        <p class="user-info"></p>
+        <h2 class="user-name" id="displayUsername">...</h2>
+        <p class="user-info" id="displayEmail">...</p>
+        <p class="user-info" id="displayPhone">...</p>
     </div>
 
     <div class="section-header">
         <span class="section-title">Accounts Management</span>
-        <a asp-controller="App" asp-action="AddAccount" class="add-btn"><i class="fa-solid fa-circle-plus"></i> Add Account</a>
+        <a href="/App/AddAccount" class="add-btn">
+            <i class="fa-solid fa-circle-plus"></i> Add Account
+        </a>
     </div>
 
-    <div class="list-container">
-        
-    </div>
+    <div class="list-container" id="account-list"></div>
 
     <div class="section-header">
         <span class="section-title">Settings</span>
     </div>
 
     <div class="settings-group">
-        <div class="setting-item">
+        <div class="setting-item" id="change-pass-btn">
             <div class="setting-icon"><i class="fa-solid fa-lock"></i></div>
             <span class="setting-text">Change Password</span>
             <i class="fa-solid fa-chevron-right chevron"></i>
         </div>
-        <div class="setting-item">
-            <div class="setting-icon"><i class="fa-solid fa-bell"></i></div>
-            <span class="setting-text">Notification Settings</span>
+
+        <div class="setting-item" id="delete-user-btn">
+            <div class="setting-icon">
+                <i class="fa-solid fa-user-xmark" style="color:#d32f2f;"></i>
+            </div>
+            <span class="setting-text" style="color:#d32f2f;">Delete User</span>
             <i class="fa-solid fa-chevron-right chevron"></i>
         </div>
-        <div class="setting-item">
-            <div class="setting-icon"><i class="fa-solid fa-right-from-bracket" style="color: #d32f2f;"></i></div>
-            <span class="setting-text logout">Logout</span>
+
+        <div class="setting-item" id="logout-btn">
+            <div class="setting-icon">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </div>
+            <span class="setting-text">Logout</span>
             <i class="fa-solid fa-chevron-right chevron"></i>
         </div>
     </div>
 </div>
+
+<!-- MODAL -->
+<div id="editModal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle"></h3>
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+        </div>
+        <div id="modalBody"></div>
+        <button class="btn-save-modal" id="btnSaveModal">Save Changes</button>
+    </div>
+</div>
+
 <script>
-function getAccountStyle(typeId) {
-    const styles = {
-        'cash': { icon: 'fa-wallet', bg: '#e8f5e9', color: '#2e7d32', name: 'Cash' }, // cash
-        'bank': { icon: 'fa-building-columns', bg: '#e3f2fd', color: '#1976d2', name: 'Bank' }, // bank
-        'credit_card': { icon: 'fa-credit-card', bg: '#fff3e0', color: '#f57c00', name: 'Credit Card' }, // credit_card
-        'e_wallet': { icon: 'fa-mobile-screen-button', bg: '#f3e5f5', color: '#7b1fa2', name: 'E-Wallet' }, // e_wallet
-        'other': { icon: 'fa-ellipsis', bg: '#f5f5f5', color: '#616161', name: 'Other' } // other
+let currentUserId = null;
+
+// ================= UI =================
+function closeModal() {
+    document.getElementById('editModal').style.display = 'none';
+}
+
+function openModal(title, bodyHtml, saveFn) {
+    document.getElementById('modalTitle').innerText = title;
+    document.getElementById('modalBody').innerHTML = bodyHtml;
+    document.getElementById('editModal').style.display = 'flex';
+
+    const btn = document.getElementById('btnSaveModal');
+    btn.onclick = async () => {
+        btn.disabled = true;
+        btn.innerHTML = 'Saving...';
+        await saveFn();
+        btn.disabled = false;
+        btn.innerText = 'Save Changes';
     };
-
-    return styles[typeId] || styles['other'];
 }
 
+// ================= LOAD =================
 async function loadUserProfile() {
-    // Bước 1: Lấy thông tin tóm tắt từ /auth/me
-    const resMe = await apiClient.fetch('/auth/me'); 
-    
-    if (resMe.ok) {
-        const userSummary = await resMe.json();
-        const userId = userSummary.userId; // Lấy ID của mình
+    const resMe = await apiClient.fetch('/auth/me');
+    if (!resMe.ok) return;
 
-        // Bước 2: Gọi /users/{id} để lấy thông tin chi tiết (như userPhone)
-        const resDetail = await apiClient.fetch(`/users/${userId}`); 
+    const user = await resMe.json();
+    currentUserId = user.userId;
+
+    const res = await apiClient.fetch(`/users/${currentUserId}`);
+    if (!res.ok) return;
+
+    const data = await res.json();
+    document.getElementById('displayUsername').innerText = data.username;
+    document.getElementById('displayEmail').innerText = data.email;
+    document.getElementById('displayPhone').innerText = data.userPhone || 'No phone number';
+    document.getElementById('displayAvatar').src = data.avatar || 'https://via.placeholder.com/150';
+}
+
+// ================= AVATAR FEATURE =================
+function initAvatarEdit() {
+    // Click vào vùng avatar (bao gồm cả nút camera) để đổi ảnh
+    document.querySelector('.avatar-wrapper').onclick = () => {
+        const currentAvatar = document.getElementById('displayAvatar').src;
         
-        if (resDetail.ok) {
-            const userDetail = await resDetail.json();
+        const html = `
+            <p style="font-size: 13px; color: #627d98; margin-bottom: 10px;">Dán URL hình ảnh mới vào đây:</p>
+            <input type="text" id="newAvatarUrl" class="modal-input" placeholder="https://example.com/image.png" value="${currentAvatar.includes('placeholder') ? '' : currentAvatar}">
+        `;
+
+        openModal('Change Avatar', html, async () => {
+            const avatarUrl = document.getElementById('newAvatarUrl').value.trim();
             
-            // Đổ dữ liệu vào UI
-            document.querySelector('.user-name').innerText = userDetail.username;
-            document.querySelector('.user-info:nth-of-type(1)').innerText = userDetail.email;
-            document.querySelector('.user-info:nth-of-type(2)').innerText = userDetail.userPhone || 'N/A';
-            
-            if (userDetail.avatar) {
-                document.querySelector('.avatar-img').src = userDetail.avatar;
+            if (!avatarUrl) {
+                alert('URL cannot be empty!');
+                return;
             }
-        }
-    }
-}
 
-async function loadUserAccounts() {
-    const res = await apiClient.fetch('/accounts');
-    if (res.ok) {
-        const accounts = await res.json();
-        const container = document.querySelector('.list-container');
-        container.innerHTML = '';
-        
-        accounts.forEach(acc => {
-            const style = getAccountStyle(acc.accTypeName);
-            container.innerHTML += `
-                <div class="item-card">
-                    <div class="icon-box" style="background-color: ${style.bg}; color: ${style.color};">
-                        <i class="fa-solid ${style.icon}"></i>
-                    </div>
-                    <div class="item-content">
-                        <div class="item-title">${acc.accountName} ● ${style.name}</div>
-                        <div class="item-sub">${acc.accTypeDescription}</div>
-                    </div>
-                    <div class="item-value">${acc.balance.toLocaleString()}</div>
-                </div>
-            `;
+            const res = await apiClient.fetch(`/users/${currentUserId}/avatar`, {
+                method: 'PUT',
+                body: JSON.stringify({ avatar: avatarUrl })
+            });
+
+            if (res.ok) {
+                alert('Avatar updated!');
+                loadUserProfile(); // Reload để cập nhật ảnh mới lên giao diện
+                closeModal();
+            } else {
+                const err = await res.json();
+                alert(err.message || 'Error updating avatar');
+            }
         });
-    }
+    };
 }
 
-function initSettingsEvents() {
-    // Xử lý Đăng xuất
-    const logoutBtn = document.querySelector('.setting-item:last-child');
-    logoutBtn.addEventListener('click', () => {
-        localStorage.clear(); // Xóa sạch Token và dữ liệu tạm
+// ================= CONTACT FEATURE =================
+function initContactEdit() {
+    // Click vào thẻ profile-card để đổi Email và Số điện thoại
+    document.querySelector('.profile-card').onclick = (e) => {
+        // Nếu click trúng avatar thì để initAvatarEdit xử lý, không chạy code dưới đây
+        if (e.target.closest('.avatar-wrapper')) return;
+
+        const currentEmail = document.getElementById('displayEmail').innerText;
+        const currentPhone = document.getElementById('displayPhone').innerText;
+
+        const html = `
+            <label style="font-size: 12px; font-weight: 700; color: #102a43;">Email</label>
+            <input type="email" id="editEmail" class="modal-input" value="${currentEmail}">
+            
+            <label style="font-size: 12px; font-weight: 700; color: #102a43;">Phone Number</label>
+            <input type="text" id="editPhone" class="modal-input" value="${currentPhone === 'No phone number' ? '' : currentPhone}">
+        `;
+
+        openModal('Update Contact', html, async () => {
+            const newEmail = document.getElementById('editEmail').value.trim();
+            const newPhone = document.getElementById('editPhone').value.trim();
+
+            if (!newEmail) {
+                alert('Email cannot be empty!');
+                return;
+            }
+
+            const res = await apiClient.fetch(`/users/${currentUserId}/contact`, {
+                method: 'PUT',
+                body: JSON.stringify({ 
+                    email: newEmail, 
+                    userPhone: newPhone 
+                })
+            });
+
+            if (res.ok) {
+                alert('Contact information updated!');
+                loadUserProfile(); // Reload thông tin mới
+                closeModal();
+            } else {
+                const err = await res.json();
+                alert(err.message || 'Error updating contact');
+            }
+        });
+    };
+}
+
+// ================= PASSWORD FEATURE =================
+function initPasswordEdit() {
+    document.getElementById('change-pass-btn').onclick = () => {
+        const html = `
+            <input type="password" id="oldPass" class="modal-input" placeholder="Current Password">
+            <input type="password" id="newPass" class="modal-input" placeholder="New Password">
+            <input type="password" id="confirmPass" class="modal-input" placeholder="Confirm Password">
+        `;
+
+        openModal('Change Password', html, async () => {
+            const oldPass = document.getElementById('oldPass').value.trim();
+            const newPass = document.getElementById('newPass').value.trim();
+            const confirmPass = document.getElementById('confirmPass').value.trim();
+
+            if (!oldPass || !newPass || !confirmPass) {
+                alert('All fields cannot be empty!');
+                return;
+            }
+
+            if (newPass !== confirmPass) {
+                alert('Confirm password does not match!');
+                return;
+            }
+
+            const res = await apiClient.fetch(`/users/${currentUserId}/password`, {
+                method: 'PUT',
+                body: JSON.stringify({
+                    oldPassword: oldPass,
+                    newPassword: newPass
+                })
+            });
+
+            if (res.ok) {
+                alert('Password updated!');
+                closeModal();
+            } else {
+                const err = await res.json();
+                alert(err.message || 'Error');
+            }
+        });
+    };
+}
+
+// ================= DELETE USER FEATURE =================
+function initDeleteUser() {
+    const btnDelete = document.getElementById('delete-user-btn');
+    
+    btnDelete.onclick = async () => {
+        // 1. Cảnh báo mức độ cao vì đây là hành động không thể hoàn tác
+        const confirmFirst = confirm("CẢNH BÁO: Bạn có chắc chắn muốn xóa tài khoản này không?");
+        if (!confirmFirst) return;
+
+        const confirmSecond = confirm("Mọi dữ liệu về giao dịch, ngân sách và tài khoản của bạn sẽ bị mất vĩnh viễn. Bạn vẫn muốn tiếp tục chứ?");
+        if (!confirmSecond) return;
+
+        // 2. Thực hiện gọi API xóa
+        try {
+            const res = await apiClient.fetch(`/users/${currentUserId}`, {
+                method: 'DELETE'
+            });
+
+            if (res.ok) {
+                alert('Tài khoản của bạn đã được xóa thành công. Tạm biệt!');
+                
+                // 3. Xóa sạch dấu vết và đẩy về trang Login
+                localStorage.clear();
+                window.location.href = '/App/Login';
+            } else {
+                const err = await res.json();
+                alert(err.message || 'Không thể xóa tài khoản lúc này. Vui lòng thử lại sau.');
+            }
+        } catch (err) {
+            console.error("Delete user error:", err);
+            alert('Đã xảy ra lỗi hệ thống khi thực hiện xóa tài khoản.');
+        }
+    };
+}
+
+// ================= OTHER =================
+function initLogout() {
+    document.getElementById('logout-btn').onclick = () => {
+        localStorage.clear();
         window.location.href = '/App/Login';
-    });
-
-    // Chuyển hướng đổi mật khẩu (Nếu cần)
-    const changePassBtn = document.querySelector('.setting-item:first-child');
-    changePassBtn.addEventListener('click', () => {
-        // Có thể mở Modal hoặc chuyển trang PUT /users/{id}/password
-        alert('Tính năng đổi mật khẩu đang được thực hiện!');
-    });
+    };
 }
 
-// Chạy tất cả khi trang web load xong
+// ================= INIT =================
 document.addEventListener('DOMContentLoaded', () => {
     loadUserProfile();
-    loadUserAccounts();
-    initSettingsEvents();
+    initAvatarEdit();  
+    initContactEdit(); 
+    initPasswordEdit();
+    initDeleteUser();
+    initLogout();
 });
 </script>
-

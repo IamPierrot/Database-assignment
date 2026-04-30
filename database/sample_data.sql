@@ -4,12 +4,12 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- 1. ACCOUNT_TYPE
 -- ============================================================
 INSERT INTO account_type (type_name, description) VALUES
-('Tiền mặt', 'Tiền mặt giữ trong ví'),
-('Tài khoản ngân hàng', 'Tài khoản thanh toán tại các ngân hàng'),
-('Thẻ tín dụng', 'Xài trước trả sau'),
-('Ví điện tử', 'Momo, ZaloPay, ViettelPay...'),
-('Sổ tiết kiệm', 'Tiền gửi tiết kiệm sinh lời'),
-('Đầu tư', 'Chứng khoán, Crypto, Vàng...');
+('cash', 'Tiền mặt giữ trong ví'),
+('bank', 'Tài khoản thanh toán tại các ngân hàng'),
+('credit_card', 'Xài trước trả sau'),
+('e_wallet', 'Momo, ZaloPay, ViettelPay...'),
+('other', 'Tiền gửi tiết kiệm sinh lời'),
+('other', 'Chứng khoán, Crypto, Vàng...');
 
 -- ============================================================
 -- 2. BUDGET (Các mức ngân sách)
@@ -61,15 +61,15 @@ INSERT INTO user_group (user_id, group_id) VALUES
 -- 6. CATEGORY (Danh mục chi tiêu cá nhân)
 -- ============================================================
 INSERT INTO category (category_name, icon, budget_id, user_id) VALUES
-('Ăn uống', 'food_icon.png', 2, 1),      -- User 1: Ăn uống (Ngân sách 10tr/tháng)
-('Di chuyển', 'car_icon.png', 1, 1),      -- User 1: Di chuyển (Ngân sách 5tr/tháng)
-('Nhà cửa', 'home_icon.png', 6, 1),       -- User 1: Nhà cửa
-('Giải trí', 'movie_icon.png', NULL, 1),  -- User 1: Giải trí (Không đặt ngân sách)
-('Ăn uống', 'food_icon.png', 1, 2),       -- User 2: Ăn uống (Ngân sách 5tr/tháng)
-('Mua sắm', 'cart_icon.png', NULL, 2),    -- User 2: Mua sắm
-('Sức khoẻ', 'health_icon.png', NULL, 3), -- User 3: Sức khoẻ
-('Giáo dục', 'book_icon.png', 5, 4),      -- User 4: Giáo dục (Ngân sách 15tr/tháng)
-('Ăn uống', 'food_icon.png', NULL, 4);    -- User 4: Ăn uống
+('Ăn uống', 'fa-solid fa-utensils', 2, 1),        -- User 1: Ăn uống (Ngân sách 10tr/tháng)
+('Di chuyển', 'fa-solid fa-car', 1, 1),            -- User 1: Di chuyển (Ngân sách 5tr/tháng)
+('Nhà cửa', 'fa-solid fa-house', 6, 1),            -- User 1: Nhà cửa
+('Giải trí', 'fa-solid fa-film', NULL, 1),         -- User 1: Giải trí (Không đặt ngân sách)
+('Ăn uống', 'fa-solid fa-utensils', 1, 2),        -- User 2: Ăn uống (Ngân sách 5tr/tháng)
+('Mua sắm', 'fa-solid fa-cart-shopping', NULL, 2), -- User 2: Mua sắm
+('Sức khoẻ', 'fa-solid fa-heart-pulse', NULL, 3),  -- User 3: Sức khoẻ
+('Giáo dục', 'fa-solid fa-book', 5, 4),            -- User 4: Giáo dục (Ngân sách 15tr/tháng)
+('Ăn uống', 'fa-solid fa-utensils', NULL, 4);     -- User 4: Ăn uống
 -- ============================================================
 -- 7. CATEGORY_TYPE (Chi tiết danh mục)
 -- ============================================================

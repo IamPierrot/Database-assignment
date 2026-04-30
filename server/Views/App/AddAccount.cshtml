@@ -2,72 +2,160 @@
     Layout = "_MobileLayout";
 }
 
-<!-- Add account -->
-
 <link rel="stylesheet" href="~/css/form.css" />
+
+<style>
+    .mgmt-tabs { display: flex; background: #f0f4f8; border-radius: 14px; padding: 4px; margin-bottom: 25px; }
+    .tab-btn { flex: 1; padding: 12px; border: none; background: transparent; font-size: 13px; font-weight: 700; color: #627d98; border-radius: 10px; cursor: pointer; transition: 0.3s; }
+    .tab-btn.active { background: #ffffff; color: #1b5e20; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+
+    .info-box { background: #f1f8e9; border-radius: 12px; padding: 12px; margin-bottom: 20px; display: flex; gap: 10px; }
+    .info-box i { color: #1b5e20; margin-top: 3px; }
+    .info-box span { font-size: 12px; color: #558b2f; line-height: 1.4; }
+
+    .input-field { appearance: none; background-color: #f8fafc; }
+
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
 
 <div class="auth-page">
     <div class="auth-header">
         <div class="back-btn" onclick="history.back()" style="position:absolute; left:20px; cursor:pointer;">
             <i class="fa-solid fa-chevron-left"></i>
         </div>
-        <h2>New Account</h2>
-        <p>Add a new payment method</p>
+        <h2>Accounts</h2>
+        <p>Quản lý tài khoản và mô tả chi tiết</p>
     </div>
 
-    <form id="add-account-form" class="auth-form">
-        <div class="input-group">
-            <label>ACCOUNT NAME</label>
-            <input type="text" id="accountName" class="input-field" placeholder="e.g. My Wallet, Techcombank" required>
-        </div>
+    <!-- HỆ THỐNG TAB -->
+    <div class="mgmt-tabs">
+        <button class="tab-btn active" id="btn-tab-acc" onclick="switchTab('acc')">Add Account</button>
+        <button class="tab-btn" id="btn-tab-type" onclick="switchTab('type')">Config Types</button>
+    </div>
 
-        <div class="input-group">
-            <label>ACCOUNT TYPE</label>
-            <select id="accTypeId" class="input-field" style="appearance: none;">
-                <option value="1">Cash (Tiền mặt)</option>
-                <option value="2">Bank (Ngân hàng)</option>
-                <option value="3">Credit Card (Thẻ tín dụng)</option>
-                <option value="4">E-Wallet (Ví điện tử)</option>
-                <option value="5">Other</option>
-            </select>
+    <!-- TAB 1: THÊM TÀI KHOẢN -->
+    <div id="tab-acc" class="tab-content active">
+        <div class="info-box">
+            <i class="fa-solid fa-wallet"></i>
+            <span>Tạo ví hoặc thẻ ngân hàng và thêm ghi chú để dễ dàng quản lý số dư.</span>
         </div>
+        <form id="add-account-form" class="auth-form">
+            <div class="input-group">
+                <label>ACCOUNT NAME</label>
+                <input type="text" id="accountName" class="input-field" placeholder="Ví dụ: Techcombank cá nhân" required>
+            </div>
 
-        <div class="info-note" style="font-size:12px; color:#9e9e9e; padding:10px;">
-            <i class="fa-solid fa-circle-info"></i> Số dư ban đầu mặc định sẽ là $0. Bạn có thể thêm giao dịch 'Income' để tăng số dư.
+            <div class="input-group">
+                <label>ACCOUNT TYPE</label>
+                <select id="accTypeId" class="input-field" required>
+                    <!-- Sẽ được load động từ API -->
+                </select>
+            </div>
+
+            <button type="submit" class="btn-primary">Create Account</button>
+        </form>
+    </div>
+
+    <!-- TAB 2: CẤU HÌNH LOẠI TÀI KHOẢN (Với Description) -->
+    <div id="tab-type" class="tab-content">
+        <div class="info-box">
+            <i class="fa-solid fa-shield-check"></i>
+            <span>Thiết lập mô tả cho 5 loại tài khoản tiêu chuẩn được hệ thống hỗ trợ.</span>
         </div>
-
-        <button type="submit" class="btn-primary">Create Account</button>
-    </form>
+        <form id="add-acc-type-form" class="auth-form">
+            <div class="input-group">
+                <label>TYPE NAME (Fixed)</label>
+                <select id="newTypeName" class="input-field" required>
+                    <option value="cash">Cash (Tiền mặt)</option>
+                    <option value="bank">Bank (Ngân hàng)</option>
+                    <option value="credit_card">Credit Card (Thẻ tín dụng)</option>
+                    <option value="e_wallet">E-Wallet (Ví điện tử)</option>
+                    <option value="other">Other (Khác)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>DESCRIPTION</label>
+                <input type="text" id="typeDescription" class="input-field" placeholder="Nhập mô tả cho loại này..." required>
+            </div>
+            <button type="submit" class="btn-primary" style="background: #486581;">Save Type Config</button>
+        </form>
+    </div>
 </div>
 
 <script>
-// Bạn có thể đặt đoạn này vào trong thẻ <script> cuối file AddAccount.cshtml
-document.getElementById('add-account-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
+    let accountTypes = [];
 
-    const accountData = {
-        accountName: document.getElementById('accountName').value,
-        accTypeId: parseInt(document.getElementById('accTypeId').value) // Ép kiểu về số nguyên
+    async function init() {
+        try {
+            // Load danh sách Account Types hiện có từ server
+            const response = await apiClient.fetch('/accounts/types');
+            if (response.ok) {
+                accountTypes = await response.json();
+                renderTypeDropdown();
+            }
+        } catch (err) {
+            console.error("Lỗi load Account Types:", err);
+            // Data dự phòng nếu API lỗi
+            accountTypes = [
+                { accTypeId: 1, typeName: "Cash" },
+                { accTypeId: 2, typeName: "Bank" }
+            ];
+            renderTypeDropdown();
+        }
+    }
+
+    function renderTypeDropdown() {
+        const select = document.getElementById('accTypeId');
+        select.innerHTML = accountTypes.map(t => 
+            `<option value="${t.accTypeId}">${t.typeName}</option>`
+        ).join('');
+    }
+
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(`tab-${tab}`).classList.add('active');
+        document.getElementById(`btn-tab-${tab}`).classList.add('active');
+    }
+
+    // POST ACCOUNT
+    document.getElementById('add-account-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const payload = {
+            accountName: document.getElementById('accountName').value.trim(),
+            accTypeId: parseInt(document.getElementById('accTypeId').value)
+        };
+
+        const res = await apiClient.fetch('/accounts', { method: 'POST', body: JSON.stringify(payload) });
+        if (res.ok) {
+            alert('Tạo tài khoản thành công!');
+            window.location.href = '/App/Profile';
+        } else {
+            const err = await res.json();
+            alert('Lỗi: ' + (err.message || 'Không thể tạo tài khoản'));
+        }
     };
 
-    try {
-        // Sử dụng apiClient đã viết ở các bước trước để có sẵn Token
-        const response = await apiClient.fetch('/accounts', {
-            method: 'POST',
-            body: JSON.stringify(accountData)
-        });
+    // POST/UPDATE ACCOUNT TYPE (Với Description)
+    document.getElementById('add-acc-type-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const payload = {
+            typeName: document.getElementById('newTypeName').value,
+            description: document.getElementById('typeDescription').value.trim()
+        };
 
-        if (response.ok) {
-            alert('Tạo tài khoản thành công!');
-            // Chuyển hướng về trang Profile để xem danh sách mới
-            window.location.href = '/Dashboard/Profile';
+        const res = await apiClient.fetch('/accounts/types', { method: 'POST', body: JSON.stringify(payload) });
+        if (res.ok) {
+            alert('Đã cập nhật mô tả cho loại tài khoản!');
+            await init();
+            switchTab('acc');
         } else {
-            const error = await response.json();
-            alert('Lỗi: ' + (error.message || 'Không thể tạo tài khoản'));
+            alert('Lỗi: Tên loại này có thể đã tồn tại hoặc không hợp lệ.');
         }
-    } catch (err) {
-        console.error('Lỗi kết nối:', err);
-        alert('Đã xảy ra lỗi hệ thống.');
-    }
-});
+    };
+
+    document.addEventListener('DOMContentLoaded', init);
 </script>

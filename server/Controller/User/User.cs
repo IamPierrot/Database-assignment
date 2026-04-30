@@ -99,15 +99,21 @@ public partial class UserController(IMySqlConnectionFactory connectionFactory, I
             return BadRequest(new { message = "newPassword is required." });
         }
 
+        if (string.IsNullOrWhiteSpace(request.OldPassword))
+        {
+            return BadRequest(new { message = "oldPassword is required." });
+        }
+
         await using var connection = _connectionFactory.CreateConnection();
         await connection.OpenAsync();
 
         try
         {
-            const string spSql = "CALL sp_UpdatePassword(@p_user_id, @p_new_password);";
+            const string spSql = "CALL sp_UpdatePassword(@p_user_id, @p_old_password, @p_new_password);";
 
             await using var command = new MySqlCommand(spSql, connection);
             command.Parameters.AddWithValue("@p_user_id", id);
+            command.Parameters.AddWithValue("@p_old_password", request.OldPassword);
             command.Parameters.AddWithValue("@p_new_password", request.NewPassword);
 
             await command.ExecuteNonQueryAsync();

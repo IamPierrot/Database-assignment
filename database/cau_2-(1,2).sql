@@ -105,26 +105,42 @@ END$$
 
 CREATE PROCEDURE sp_UpdatePassword(
     IN p_user_id INT,
+    IN p_old_password VARCHAR(255),
     IN p_new_password VARCHAR(255)
 )
 BEGIN
     DECLARE v_current_password VARCHAR(255);
 
-    SELECT password INTO v_current_password FROM `user` WHERE user_id = p_user_id;
+    -- Lấy mật khẩu hiện tại
+    SELECT password INTO v_current_password
+    FROM `user`
+    WHERE user_id = p_user_id;
 
+    -- Không tìm thấy user
     IF v_current_password IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Lỗi: Không tìm thấy người dùng qua Id.';
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Lỗi: Không tìm thấy người dùng qua Id.';
     END IF;
 
+    -- Check mật khẩu cũ có đúng không
+    IF p_old_password <> v_current_password THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Lỗi: Mật khẩu cũ không chính xác.';
+    END IF;
+
+    -- Không được trùng mật khẩu cũ
     IF p_new_password = v_current_password THEN
         SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT = 'Lỗi Validate: Mật khẩu mới không được giống với mật khẩu hiện tại!';
     END IF;
 
+    -- Độ dài tối thiểu
     IF LENGTH(p_new_password) < 6 THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Lỗi Validate: Mật khẩu phải có ít nhất 6 ký tự.';
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Lỗi Validate: Mật khẩu phải có ít nhất 6 ký tự.';
     END IF;
 
+    -- Validate format
     IF NOT REGEXP_LIKE(p_new_password, '[A-Z]', 'c')
        OR NOT REGEXP_LIKE(p_new_password, '[a-z]', 'c')
        OR p_new_password NOT REGEXP '[0-9]'
@@ -134,7 +150,10 @@ BEGIN
         SET MESSAGE_TEXT = 'Lỗi Validate: Mật khẩu phải chứa ít nhất 1 chữ HOA, 1 chữ thường, 1 số và 1 ký tự đặc biệt (VD: @, #, !,...).';
     END IF;
 
-    UPDATE `user` SET password = p_new_password WHERE user_id = p_user_id;
+    -- Update
+    UPDATE `user`
+    SET password = p_new_password
+    WHERE user_id = p_user_id;
 
 END$$
 
