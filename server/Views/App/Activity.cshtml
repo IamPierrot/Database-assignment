@@ -2,7 +2,7 @@
     Layout = "_MobileLayout";
 }
 
-<!-- TODO: tối ưu render icon + add transaction-->
+@model server.Model.AppActivityViewModel
 
 <link rel="stylesheet" href="~/css/home.css" />
 
@@ -21,6 +21,75 @@
     </div>
 
     <div class="transaction-list" id="transaction-container">
+        @if (Model.Transactions == null || Model.Transactions.Count == 0)
+        {
+            <div class="empty-state"><p>No transactions found.</p></div>
+        }
+        else
+        {
+            var groupedByDate = Model.Transactions
+                .GroupBy(t => t.Date.Date)
+                .OrderByDescending(g => g.Key);
+
+            @foreach (var dateGroup in groupedByDate)
+            {
+                var today = DateTime.Today;
+                var yesterday = today.AddDays(-1);
+                var dateStr = dateGroup.Key.ToString("yyyy-MM-dd");
+                
+                string dateLabel = dateGroup.Key == today ? "Today" 
+                    : dateGroup.Key == yesterday ? "Yesterday"
+                    : dateGroup.Key.ToString("MMM d", System.Globalization.CultureInfo.InvariantCulture);
+                
+                string dateSub = dateGroup.Key.ToString("MMM d", System.Globalization.CultureInfo.InvariantCulture);
+                if (dateGroup.Key.Year < today.Year)
+                    dateSub = dateGroup.Key.ToString("MMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture);
+
+                <div class="date-group-header">
+                    <span class="date-label">@dateLabel</span>
+                    <span class="date-small">@dateSub</span>
+                </div>
+
+                @foreach (var trans in dateGroup.OrderByDescending(t => t.Date))
+                {
+                    var isIncome = trans.TransType?.Equals("income", StringComparison.OrdinalIgnoreCase) ?? false;
+                    var accountName = Model.AccountNames.TryGetValue(trans.AccountId, out var name) ? name : "Account";
+                    var transIcon = isIncome ? "fa-solid fa-arrow-down" : "fa-solid fa-arrow-up";
+                    var bgClass = isIncome ? "bg-green-light" : "bg-blue-light";
+
+                    <div class="trans-card" onclick="this.classList.toggle('active')" data-type="@trans.TransType" data-note="@(trans.Note?.ToLower() ?? "")">
+                        <div class="trans-main-info">
+                            <div class="trans-left">
+                                <div class="trans-icon-box @bgClass">
+                                    <i class="@transIcon"></i>
+                                </div>
+                                <div class="trans-info">
+                                    <h4>@(trans.Note?.Trim().Length > 0 ? trans.Note : "Transaction")</h4>
+                                    <p>@accountName</p>
+                                </div>
+                            </div>
+                            <div class="trans-amount @(isIncome ? "amt-positive" : "amt-negative")">
+                                @(isIncome ? "+" : "-")@trans.Amount.ToString("N0")
+                            </div>
+                        </div>
+                        <div class="trans-details">
+                            <div class="detail-row">
+                                <span class="detail-label">Account</span>
+                                <span class="detail-value">@accountName</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Type</span>
+                                <span class="detail-value">@trans.TransType</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Time</span>
+                                <span class="detail-value">@trans.Date.ToString("dd/MM/yyyy")</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        }
     </div>
 </div>
 
@@ -32,430 +101,39 @@
 
 
 <script>
-let transactions = [];
-let accountsMap = {};
-let categoriesMap = {};
-let categoryTypesMap = {};
-let transactionCategoriesMap = {};
 let currentFilter = 'all';
 
-async function initActivityPage() {
-try {
-
-    const [resAcc, resTrans] = await Promise.all([
-        apiClient.fetch('/accounts'),
-        apiClient.fetch('/transactions')
-    ]);
-
-    if (resAcc.ok) {
-        const accs = await resAcc.json();
-        accs.forEach(a => accountsMap[a.accountId] = a);
-    }
-
-    await loadCategoriesWithTypes();
-
-    if (resTrans.ok) {
-        transactions = await resTrans.json();
-    }
-
-    await loadTransactionCategories(transactions);
-
-    renderTransactionList(transactions);
-
-} catch (err) {
-    console.error(err);
-}
-}
-
-// =======================
-// 3. LOAD CATEGORY + TYPE
-// =======================
-async function loadCategoriesWithTypes() {
-try {
-const resCat = await apiClient.fetch('/categories');
-if (!resCat.ok) return;
-
-    const cats = await resCat.json();
-
-    await Promise.all(cats.map(async c => {
-        categoriesMap[c.categoryId] = c;
-
-        const resTypes = await apiClient.fetch(`/categories/${c.categoryId}/types`);
-
-        if (resTypes.ok) {
-            const types = await resTypes.json();
-
-            types.forEach(t => {
-                categoryTypesMap[t.cateTypeId] = {
-                    ...t,
-                    categoryId: c.categoryId,
-                    parentCategoryName: c.categoryName,
-                    parentIcon: c.icon
-                };
-            });
-        }
-    }));
-
-} catch (err) {
-    console.error(err);
-}
-
-}
-
-// =======================
-// 4. LOAD TRANSACTION CATEGORIES
-// =======================
-async function loadTransactionCategories(transactions) {
-await Promise.all(transactions.map(async t => {
-try {
-const res = await apiClient.fetch(`/transactions/${t.transactionId}/categories`);
-
-        if (res.ok) {
-            const data = await res.json();
-
-            transactionCategoriesMap[t.transactionId] = data;
-        } else {
-            transactionCategoriesMap[t.transactionId] = [];
-        }
-
-    } catch (err) {
-        console.error(`❌ Error transaction ${t.transactionId}:`, err);
-        transactionCategoriesMap[t.transactionId] = [];
-    }
-}));
-
-}
-
-// =======================
-// 5. RENDER
-// =======================
-function renderTransactionList(data) {
-
-console.groupEnd();
-
-const container = document.getElementById('transaction-container');
-
-if (!data || data.length === 0) {
-    container.innerHTML = `<div class="empty-state"><p>Không có giao dịch.</p></div>`;
-    return;
-}
-
-const groups = groupDataByDate(data);
-const sortedDates = Object.keys(groups).sort((a, b) => new Date(b) - new Date(a));
-
-let html = '';
-
-sortedDates.forEach(date => {
-    const labelInfo = getDateLabel(date);
-
-    html += `
-    <div class="date-group-header">
-        <span class="date-label">${labelInfo.label}</span>
-        <span class="date-small">${labelInfo.sub}</span>
-    </div>
-    `;
-
-    groups[date].forEach(item => {
-
-        const isIncome = item.transType === 'income';
-        const acc = accountsMap[item.accountId] || {};
-
-        // 🔥 LẤY CATEGORY TỪ MAP
-        const cateTypes = transactionCategoriesMap[item.transactionId] || [];
-
-        const cateNames = cateTypes.map(ct => {
-            const full = categoryTypesMap[ct.cateTypeId];
-            return full?.parentCategoryName;
-        }).filter(Boolean);
-
-        const typeNames = cateTypes.map(ct => {
-            const full = categoryTypesMap[ct.cateTypeId];
-            return full?.typeName;
-        }).filter(Boolean);
-
-        const iconList = cateTypes.map(ct => {
-            const full = categoryTypesMap[ct.cateTypeId];
-            return full?.parentIcon;
-        }).filter(Boolean);
-    
-        html += `
-        <div class="trans-card" onclick="this.classList.toggle('active')">
-            
-            <div class="trans-main-info">
-                <div class="trans-left">
-
-                    <div class="trans-icon-box ${isIncome ? 'bg-green-light' : 'bg-blue-light'}">
-                        <i class="${iconList[0] === undefined ? 'fa-solid fa-money-bill-wave' : iconList[0]}"></i>
-                    </div>
-
-                    <div class="trans-info">
-                        <h4>${item.note || 'Giao dịch'}</h4>
-                        <p>
-                            ${acc.accountName || 'N/A'} • 
-                            ${cateNames.join(', ') || 'Chưa phân loại'}
-                        </p>
-                    </div>
-                </div>
-
-                <div class="trans-amount ${isIncome ? 'amt-positive' : 'amt-negative'}">
-                    ${isIncome ? '+' : '-'}${item.amount.toLocaleString()}
-                </div>
-            </div>
-
-            <div class="trans-details">
-                <div class="detail-row">
-                    <span class="detail-label">Category</span>
-                    <span class="detail-value">${cateNames.join(', ') || 'Chưa có'}</span>
-                </div>
-
-                <div class="detail-row">
-                    <span class="detail-label">Type</span>
-                    <span class="detail-value">${typeNames.join(', ') || 'Chưa có'}</span>
-                </div>
-
-                <div class="detail-row">
-                    <span class="detail-label">Account</span>
-                    <span class="detail-value">${acc.accountName || 'N/A'}</span>
-                </div>
-
-                <div class="detail-row">
-                    <span class="detail-label">Time</span>
-                    <span class="detail-value">${new Date(item.date).toLocaleDateString('vi-VN', {
-                        day: '2-digit',
-                        month: '2-digit',
-                        year: 'numeric'
-                    })}
-                    </span>
-                </div>
-            </div>
-        </div>
-        `;
-    });
-});
-
-container.innerHTML = html;
-
-}
-
-// =======================
-// 6. FILTER + SEARCH
-// =======================
 function handleSearch() {
-handleFilterAndSearch();
+    handleFilterAndSearch();
 }
 
 function handleFilterAndSearch() {
-const keyword = document.getElementById('txtSearch').value.toLowerCase();
-
-const filtered = transactions.filter(t => {
-    const note = (t.note || '').toLowerCase();
-    const matchesSearch = note.includes(keyword);
-    const matchesType = currentFilter === 'all' || t.transType === currentFilter;
-    return matchesSearch && matchesType;
-});
-
-renderTransactionList(filtered);
-
+    const keyword = document.getElementById('txtSearch').value.toLowerCase();
+    
+    const cards = document.querySelectorAll('.trans-card');
+    let visibleCount = 0;
+    
+    cards.forEach(card => {
+        const transType = card.getAttribute('data-type') || '';
+        const note = card.getAttribute('data-note') || '';
+        
+        const matchesSearch = note.includes(keyword);
+        const matchesFilter = currentFilter === 'all' || transType === currentFilter;
+        const shouldShow = matchesSearch && matchesFilter;
+        
+        card.style.display = shouldShow ? 'block' : 'none';
+        if (shouldShow) visibleCount++;
+    });
 }
 
 function setFilter(type, btnElement) {
-currentFilter = type;
-
-document.querySelectorAll('.filter-chip')
-    .forEach(el => el.classList.remove('chip-active'));
-
-btnElement.classList.add('chip-active');
-
-handleFilterAndSearch();
-
-}
-
-// =======================
-// 7. HELPERS
-// =======================
-function groupDataByDate(data) {
-return data.reduce((acc, t) => {
-const d = t.date.split('T')[0];
-if (!acc[d]) acc[d] = [];
-acc[d].push(t);
-return acc;
-}, {});
-}
-
-function getDateLabel(dateStr) {
-const today = new Date().toISOString().split('T')[0];
-const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
-
-const dateObj = new Date(dateStr);
-
-const formatted = dateObj.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric'
-});
-
-if (dateStr === today) return { label: 'Today', sub: formatted };
-if (dateStr === yesterday) return { label: 'Yesterday', sub: formatted };
-
-return { label: formatted, sub: dateObj.getFullYear() };
-
-}
-
-// =======================
-// 8. START
-// =======================
-document.addEventListener('DOMContentLoaded', initActivityPage);
-
-// =======================
-// 9. ADD TRANSACTION LOGIC
-// =======================
-
-// Hàm ẩn/hiện Modal và đổ dữ liệu vào Select
-function toggleModal(show) {
-    const modal = document.getElementById('addTransactionModal');
-    modal.style.display = show ? 'flex' : 'none';
-    if (show) {
-        switchTab('trans'); // Luôn mặc định mở tab Giao dịch khi bật modal
-        refreshDropdowns();
-    }
-}
-
-// Gán sự kiện cho nút dấu cộng có sẵn của bạn
-document.querySelector('.fixed-plus-btn').addEventListener('click', () => toggleModal(true));
-
-// Xử lý submit Form
-document.getElementById('add-transaction-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-
-    const amount = document.getElementById('transAmount').value;
-    const note = document.getElementById('transNote').value;
-    const transType = document.getElementById('transType').value;
-    const accountId = document.getElementById('transAccountId').value;
-    const cateTypeId = document.getElementById('transCateTypeId').value;
-
-    const transactionData = {
-        amount: parseFloat(amount),
-        note: note,
-        transType: transType,
-        accountId: parseInt(accountId),
-        date: new Date().toISOString()
-    };
-
-    try {
-        // BƯỚC 1: POST tạo Transaction cơ bản
-        const resTrans = await apiClient.fetch('/transactions', {
-            method: 'POST',
-            body: JSON.stringify(transactionData)
-        });
-
-        if (resTrans.ok) {
-            const newTrans = await resTrans.json();
-            const transactionId = newTrans.transactionId;
-
-            // BƯỚC 2: POST liên kết Transaction với Category Type (N-N)
-            const resLink = await apiClient.fetch(`/transactions/${transactionId}/categories/${cateTypeId}`, {
-                method: 'POST'
-            });
-
-            if (resLink.ok) {
-                alert("Transaction added successfully!");
-                toggleModal(false);
-                // Refresh lại dữ liệu mà không load lại trang
-                await initActivityPage(); 
-            }
-        } else {
-            alert("Failed to create transaction.");
-        }
-    } catch (err) {
-        console.error("❌ Add Transaction Error:", err);
-        alert("An error occurred.");
-    }
-});
-// --- CHUYỂN ĐỔI TAB ---
-function switchTab(tabName) {
-    // Ẩn tất cả tab
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    currentFilter = type;
     
-    // Hiển thị tab được chọn
-    document.getElementById(`tab-${tabName}`).classList.add('active');
-    document.getElementById(`btn-tab-${tabName}`).classList.add('active');
-
-    // Cập nhật dữ liệu cho select box nếu chuyển sang tab Type
-    if(tabName === 'type') {
-        const parentSelect = document.getElementById('parentCateId');
-        parentSelect.innerHTML = Object.values(categoriesMap).map(c => 
-            `<option value="${c.categoryId}">${c.categoryName}</option>`
-        ).join('');
-    }
+    document.querySelectorAll('.filter-chip')
+        .forEach(el => el.classList.remove('chip-active'));
+    
+    btnElement.classList.add('chip-active');
+    
+    handleFilterAndSearch();
 }
-function refreshDropdowns() {
-    const accSelect = document.getElementById('transAccountId');
-    accSelect.innerHTML = Object.values(accountsMap).map(acc => 
-        `<option value="${acc.accountId}">${acc.accountName}</option>`
-    ).join('');
-
-    const cateSelect = document.getElementById('transCateTypeId');
-    // Sắp xếp và hiển thị CateType kèm theo tên Category cha để dễ chọn
-    cateSelect.innerHTML = Object.values(categoryTypesMap).map(ct => 
-        `<option value="${ct.cateTypeId}">${ct.parentCategoryName} - ${ct.typeName}</option>`
-    ).join('');
-}
-// --- 1. XỬ LÝ LƯU GIAO DỊCH (Transaction + N-N Link) ---
-document.getElementById('add-transaction-form').onsubmit = async (e) => {
-    e.preventDefault();
-    const payload = {
-        amount: parseFloat(document.getElementById('transAmount').value),
-        note: document.getElementById('transNote').value,
-        transType: document.getElementById('transType').value,
-        accountId: parseInt(document.getElementById('transAccountId').value),
-        date: new Date().toISOString()
-    };
-    const cateTypeId = document.getElementById('transCateTypeId').value;
-
-    try {
-        const res = await apiClient.fetch('/transactions', { method: 'POST', body: JSON.stringify(payload) });
-        if (res.ok) {
-            const newTrans = await res.json();
-            // Link N-N
-            await apiClient.fetch(`/transactions/${newTrans.transactionId}/categories/${cateTypeId}`, { method: 'POST' });
-            
-            alert("Đã lưu giao dịch thành công!");
-            toggleModal(false);
-            await initActivityPage(); 
-        }
-    } catch (err) { alert("Lỗi khi lưu giao dịch!"); }
-};
-// --- 1. TẠO CATEGORY MỚI ---
-document.getElementById('add-category-form').onsubmit = async (e) => {
-    e.preventDefault();
-    const payload = {
-        categoryName: document.getElementById('newCateName').value,
-        icon: document.querySelector('input[name="cateIcon"]:checked').value,
-        budgetId: null // Mặc định null như Controller yêu cầu
-    };
-
-    const res = await apiClient.fetch('/categories', { method: 'POST', body: JSON.stringify(payload) });
-    if(res.ok) {
-        alert("Tạo danh mục thành công!");
-        await initActivityPage(); // Refresh state toàn cục
-        switchTab('type'); // Gợi ý người dùng tạo luôn loại chi tiết cho danh mục này
-    }
-};
-// --- 2. TẠO TYPE MỚI (Gắn vào Category) ---
-document.getElementById('add-type-form').onsubmit = async (e) => {
-    e.preventDefault();
-    const cateId = document.getElementById('parentCateId').value;
-    const payload = {
-        typeName: document.getElementById('newTypeName').value,
-        description: document.getElementById('newTypeDesc').value || "User created"
-    };
-
-    const res = await apiClient.fetch(`/categories/${cateId}/types`, { method: 'POST', body: JSON.stringify(payload) });
-    if(res.ok) {
-        alert("Tạo loại chi tiết thành công!");
-        await initActivityPage(); 
-        switchTab('trans'); // Trở về màn hình giao dịch để sử dụng loại vừa tạo
-        refreshDropdowns();
-    }
-};
 </script>

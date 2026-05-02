@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using MySqlConnector;
 using server.Model;
 using server.Service;
@@ -13,6 +14,7 @@ public class AuthController(IAuthService authService, ILogger<AuthController> lo
 {
     private readonly IAuthService _authService = authService;
     private readonly ILogger<AuthController> _logger = logger;
+    private const string AuthCookieName = "mm_jwt";
 
     /// Nhớ lưu token vào cookie hoặc storage ở mobile. và header request sau này sẽ là Authorization: Bearer {token}
     [HttpPost("register")]
@@ -53,7 +55,27 @@ public class AuthController(IAuthService authService, ILogger<AuthController> lo
             return Unauthorized(new { message = "Invalid credentials." });
         }
 
+        Response.Cookies.Append(AuthCookieName, result.Token, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = Request.IsHttps,
+            SameSite = SameSiteMode.Lax,
+            Path = "/",
+            Expires = DateTimeOffset.UtcNow.AddMinutes(120)
+        });
+
         return Ok(result);
+    }
+
+    [HttpPost("logout")]
+    public ActionResult Logout()
+    {
+        Response.Cookies.Delete(AuthCookieName, new CookieOptions
+        {
+            Path = "/"
+        });
+
+        return NoContent();
     }
 
     [Authorize]

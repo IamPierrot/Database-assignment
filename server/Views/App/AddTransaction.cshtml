@@ -2,6 +2,8 @@
     Layout = "_MobileLayout";
 }
 
+@model server.Model.AppAddTransactionViewModel
+
 <link rel="stylesheet" href="~/css/category.css" />
 
 
@@ -38,14 +40,27 @@
                     <label>Payment Account</label>
                     <select id="tAccount" required>
                         <option value="">-- Select Account --</option>
+                        @if (Model.Accounts != null)
+                        {
+                            @foreach (var account in Model.Accounts)
+                            {
+                                <option value="@account.AccountId">@account.AccountName</option>
+                            }
+                        }
                     </select>
                 </div>
 
-                <!-- THÊM MỚI: Chọn danh mục lớn -->
                 <div class="input-group">
                     <label>Category</label>
                     <select id="tCategory" onchange="updateCateTypes()" required>
                         <option value="">-- Select Category --</option>
+                        @if (Model.Categories != null)
+                        {
+                            @foreach (var category in Model.Categories)
+                            {
+                                <option value="@category.CategoryId">@category.CategoryName</option>
+                            }
+                        }
                     </select>
                 </div>
 
@@ -62,49 +77,24 @@
 </div>
 
 <script>
-    let accounts = [];
-    let categories = [];
-    let typesMap = {}; 
+    let categories = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Categories));
+    let typesMap = {};
 
-    // --- KHỞI TẠO DỮ LIỆU ---
-    async function startup() {
-        try {
-            const [resAcc, resCat] = await Promise.all([
-                apiClient.fetch('/accounts'),
-                apiClient.fetch('/categories')
-            ]);
-
-            if (resAcc.ok) accounts = await resAcc.json();
-            if (resCat.ok) {
-                categories = await resCat.json();
-                // Load các CateType cho từng Category
-                for (const c of categories) {
-                    const r = await apiClient.fetch(`/categories/${c.categoryId}/types`);
-                    if (r.ok) typesMap[c.categoryId] = await r.json();
+    // --- LOAD CATEGORY TYPES ON PAGE INIT ---
+    async function loadCategoryTypes() {
+        for (const c of categories) {
+            try {
+                const r = await apiClient.fetch(`/categories/${c.categoryId}/types`);
+                if (r.ok) {
+                    typesMap[c.categoryId] = await r.json();
                 }
+            } catch (err) {
+                console.error(`Error loading types for category ${c.categoryId}:`, err);
             }
-
-            // Gọi hàm đổ dữ liệu vào các select ban đầu
-            updateDropdowns();
-        } catch (err) {
-            console.error("Lỗi khởi tạo:", err);
         }
     }
 
-    // --- ĐỔ DỮ LIỆU VÀO DROPDOWN BAN ĐẦU ---
-    function updateDropdowns() {
-        // Đổ dữ liệu Tài khoản
-        const accSelect = document.getElementById('tAccount');
-        accSelect.innerHTML = '<option value="">-- Select Account --</option>' + 
-            accounts.map(a => `<option value="${a.accountId}">${a.accountName}</option>`).join('');
-
-        // Đổ dữ liệu Danh mục lớn
-        const catSelect = document.getElementById('tCategory');
-        catSelect.innerHTML = '<option value="">-- Select Category --</option>' + 
-            categories.map(c => `<option value="${c.categoryId}">${c.categoryName}</option>`).join('');
-    }
-
-    // --- CẬP NHẬT CATE TYPE KHI CHỌN CATEGORY (YÊU CẦU CỦA BẠN) ---
+    // --- UPDATE CATE TYPE WHEN CATEGORY SELECTED ---
     function updateCateTypes() {
         const catId = document.getElementById('tCategory').value;
         const typeSelect = document.getElementById('tCateType');
@@ -124,7 +114,7 @@
         }
     }
 
-    // --- LOGIC POST GIAO DỊCH ---
+    // --- LOGIC POST TRANSACTION ---
     document.getElementById('form-add-trans').onsubmit = async (e) => {
         e.preventDefault();
         
@@ -149,7 +139,6 @@
 
         if (res.ok) {
             const tr = await res.json();
-            // Link N-N giữa transaction và cateType
             const linkRes = await apiClient.fetch(`/transactions/${tr.transactionId}/categories/${tid}`, { 
                 method: 'POST' 
             });
@@ -163,6 +152,6 @@
         }
     };
 
-    // QUAN TRỌNG: Gọi startup khi trang load xong
-    document.addEventListener('DOMContentLoaded', startup);
+    // Load category types on page load
+    document.addEventListener('DOMContentLoaded', loadCategoryTypes);
 </script>

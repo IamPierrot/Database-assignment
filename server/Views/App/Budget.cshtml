@@ -1,3 +1,4 @@
+@model server.Model.AppBudgetViewModel
 @{
     Layout = "_MobileLayout";
 }
@@ -15,16 +16,16 @@
     </div>
 
     <div class="main-budget-card">
-        <span class="badge-used">72% used</span>
+        <span class="badge-used">@Model.SavingsRate.ToString("N0")% saved</span>
         <div class="spent-label">TOTAL SPENT</div>
-        <div class="spent-amount">$2,410.50</div>
+        <div class="spent-amount">$@Model.TotalSpent.ToString("N2")</div>
         
         <div class="progress-container">
-            <div class="progress-fill" style="width: 72%; background: #2e7d32;"></div>
+            <div class="progress-fill" style="width: @(Math.Min(Model.TotalSpent / (Model.TotalLimit <= 0 ? 1 : Model.TotalLimit) * 100, 100).ToString("N0"))%; background: #2e7d32;"></div>
         </div>
         <div class="limit-info">
             <span>$0</span>
-            <span>Limit: $3,350.00</span>
+            <span>Limit: $@Model.TotalLimit.ToString("N2")</span>
         </div>
     </div>
 
@@ -34,43 +35,51 @@
     </div>
 
     <div class="category-list">
-        <div class="category-item">
-            <div class="cat-header">
-                <div class="cat-icon" style="background:#fff4e5; color:#ff9800;"><i class="fa-solid fa-utensils"></i></div>
-                <div class="cat-info">
-                    <div class="cat-name">Food</div>
-                    <div class="cat-spent">$245 / $200 spent</div>
-                </div>
-                <div class="cat-status" style="color:#d32f2f;">Over by $45</div>
-            </div>
-            <div class="progress-container">
-                <div class="progress-fill" style="width: 100%; background: #d32f2f;"></div>
-            </div>
-        </div>
+        @if (Model.Budgets.Any())
+        {
+            foreach (var budget in Model.Budgets)
+            {
+                var percent = Math.Min(budget.PercentUsed, 100);
+                var percentText = percent.ToString("N0");
+                var color = budget.IsOverLimit ? "#d32f2f" : "#2196f3";
+                var label = budget.IsOverLimit ? $"Over by ${budget.UsedAmount - budget.LimitAmount:N2}" : $"${budget.RemainingAmount:N2} left";
 
-        <div class="category-item">
-            <div class="cat-header">
-                <div class="cat-icon" style="background:#e3f2fd; color:#2196f3;"><i class="fa-solid fa-car"></i></div>
-                <div class="cat-info">
-                    <div class="cat-name">Transport</div>
-                    <div class="cat-spent">$108 / $150 spent</div>
+                <div class="category-item">
+                    <div class="cat-header">
+                        <div class="cat-icon" style="background:#e3f2fd; color:@color;"><i class="fa-solid fa-chart-pie"></i></div>
+                        <div class="cat-info">
+                            <div class="cat-name">Budget #@budget.BudgetId</div>
+                            <div class="cat-spent">$@budget.UsedAmount.ToString("N2") / $@budget.LimitAmount.ToString("N2") @budget.Period</div>
+                        </div>
+                        <div class="cat-status" style="color:@color;">@label</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-fill" style="width: @percentText%; background: @color;"></div>
+                    </div>
                 </div>
-                <div class="cat-status" style="color:#486581;">$42 left</div>
+            }
+        }
+        else
+        {
+            <div class="category-item">
+                <div class="cat-header">
+                    <div class="cat-info">
+                        <div class="cat-name">No budgets yet</div>
+                        <div class="cat-spent">Create a budget to see spending progress here.</div>
+                    </div>
+                </div>
             </div>
-            <div class="progress-container">
-                <div class="progress-fill" style="width: 72%; background: #2196f3;"></div>
-            </div>
-        </div>
+        }
     </div>
 
     <div class="stats-grid">
         <div class="stat-box">
             <div class="stat-label"><i class="fa-solid fa-chart-line"></i> Savings Rate</div>
-            <div class="stat-value">24%</div>
+            <div class="stat-value">@Model.SavingsRate.ToString("N0")%</div>
         </div>
         <div class="stat-box">
             <div class="stat-label"><i class="fa-solid fa-calendar-days"></i> Days Left</div>
-            <div class="stat-value">12 Days</div>
+            <div class="stat-value">@Model.DaysLeft Days</div>
         </div>
     </div>
 </div>

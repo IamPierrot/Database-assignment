@@ -151,13 +151,7 @@ BEGIN
     WHERE a.user_id = p_user_id
     ORDER BY t.date DESC, t.transaction_id DESC;
 END$$
-CALL sp_GetTransactionsByUser(1);
-select *
-from budget;
-select * from category;
-select * from category_type;
-select *from transaction;
-select  * from transaction_category_type;
+
 CREATE PROCEDURE sp_GetTransactionById(
     IN p_user_id INT,
     IN p_transaction_id INT

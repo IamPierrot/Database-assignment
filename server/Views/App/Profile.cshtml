@@ -1,5 +1,9 @@
+@model server.Model.AppProfileViewModel
 @{
     Layout = "_MobileLayout";
+    var avatarUrl = string.IsNullOrWhiteSpace(Model.User.Avatar)
+        ? $"https://ui-avatars.com/api/?name={System.Uri.EscapeDataString(Model.User.Username)}&background=2e7d32&color=fff"
+        : Model.User.Avatar;
 }
 
 <style>
@@ -9,12 +13,12 @@
 <div class="profile-container">
     <div class="profile-card">
         <div class="avatar-wrapper">
-            <img src="" class="avatar-img" id="displayAvatar">
+            <img src="@avatarUrl" class="avatar-img" id="displayAvatar">
             <div class="edit-btn"><i class="fa-solid fa-camera"></i></div>
         </div>
-        <h2 class="user-name" id="displayUsername">...</h2>
-        <p class="user-info" id="displayEmail">...</p>
-        <p class="user-info" id="displayPhone">...</p>
+        <h2 class="user-name" id="displayUsername">@Model.User.Username</h2>
+        <p class="user-info" id="displayEmail">@Model.User.Email</p>
+        <p class="user-info" id="displayPhone">@(Model.User.UserPhone ?? "No phone number")</p>
     </div>
 
     <div class="section-header">
@@ -24,7 +28,33 @@
         </a>
     </div>
 
-    <div class="list-container" id="account-list"></div>
+    <div class="list-container" id="account-list">
+        @if (Model.Accounts.Any())
+        {
+            foreach (var account in Model.Accounts)
+            {
+                <div class="item-card">
+                    <div class="icon-box" style="background:#eef2ff; color:#4361ee;">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <div class="item-content">
+                        <div class="item-title">@account.AccountName</div>
+                        <div class="item-sub">@(account.AccTypeName ?? "Account")</div>
+                    </div>
+                    <div class="item-value">$@account.Balance.ToString("N2")</div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="item-card">
+                <div class="item-content">
+                    <div class="item-title">No accounts yet</div>
+                    <div class="item-sub">Create one to start tracking balances</div>
+                </div>
+            </div>
+        }
+    </div>
 
     <div class="section-header">
         <span class="section-title">Settings</span>
@@ -68,7 +98,7 @@
 </div>
 
 <script>
-let currentUserId = null;
+let currentUserId = @Model.User.UserId;
 
 // ================= UI =================
 function closeModal() {
@@ -271,7 +301,8 @@ function initDeleteUser() {
 
 // ================= OTHER =================
 function initLogout() {
-    document.getElementById('logout-btn').onclick = () => {
+    document.getElementById('logout-btn').onclick = async () => {
+        await apiClient.fetch('/auth/logout', { method: 'POST' });
         localStorage.clear();
         window.location.href = '/App/Login';
     };
@@ -279,7 +310,6 @@ function initLogout() {
 
 // ================= INIT =================
 document.addEventListener('DOMContentLoaded', () => {
-    loadUserProfile();
     initAvatarEdit();  
     initContactEdit(); 
     initPasswordEdit();

@@ -9,6 +9,9 @@
     <link rel="stylesheet" href="~/css/mobile-frame.css" />
 </head>
 <body>
+    @{
+        string currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    }
     <div class="simulator-wrapper">
         <div class="phone-frame">
             <div class="phone-notch"></div>
@@ -22,9 +25,6 @@
                 </header>
 
                 @RenderBody() 
-                @{
-                    string currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
-                }
                 <nav class="bottom-nav">
 
                     <a asp-controller="App" asp-action="Index"
@@ -69,4 +69,39 @@
     </div>
 </body>
     <script src="~/js/api-client.js"></script>
+    <script>
+        (async function () {
+            const currentAction = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewContext.RouteData.Values["action"]?.ToString() ?? ""));
+            const authPages = ["Login", "Register"];
+            const token = localStorage.getItem('jwt_token');
+
+            if (authPages.includes(currentAction)) {
+                if (token) {
+                    window.location.replace('/App/Index');
+                }
+                return;
+            }
+
+            if (!token) {
+                window.location.replace('/App/Login');
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:5133/auth/me', {
+                    headers: {
+                        'Accept': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.status === 401) {
+                    localStorage.clear();
+                    window.location.replace('/App/Login');
+                }
+            } catch {
+                window.location.replace('/App/Login');
+            }
+        })();
+    </script>
 </html>

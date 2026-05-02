@@ -1,5 +1,9 @@
+@model server.Model.AppHomeViewModel
 @{
     Layout = "_MobileLayout";
+    var avatarUrl = string.IsNullOrWhiteSpace(Model.User.Avatar)
+        ? $"https://ui-avatars.com/api/?name={System.Uri.EscapeDataString(Model.User.Username)}&background=2e7d32&color=fff"
+        : Model.User.Avatar;
 }
 
 <link rel="stylesheet" href="~/css/home.css" />
@@ -7,10 +11,10 @@
 <div class="home-page">
     <div class="welcome-section">
         <div class="user-greet">
-            <img src="https://ui-avatars.com/api/?name=Nguyen+Bui+Nguyen&background=2e7d32&color=fff" class="avatar-sm">
+            <img src="@avatarUrl" class="avatar-sm">
             <div class="greet-text">
                 <p>Welcome back,</p>
-                <h4>Nguyễn Bùi Nguyễn</h4>
+                <h4>@Model.User.Username</h4>
             </div>
         </div>
     </div>
@@ -18,46 +22,46 @@
     <div class="balance-card">
         <i class="fa-solid fa-wallet wallet-icon"></i>
         <div class="label">Total Balance</div>
-        <div class="amount">$15,240.50</div>
+        <div class="amount">$@Model.TotalBalance.ToString("N2")</div>
         <div class="trend">
-            <i class="fa-solid fa-arrow-trend-up"></i> +2.4% <span style="opacity:0.6; margin-left:8px;">USD</span>
+            <i class="fa-solid fa-arrow-trend-up"></i> @((Model.IncomeTotal - Model.ExpenseTotal) >= 0 ? "+" : "")@((Model.IncomeTotal - Model.ExpenseTotal).ToString("N2")) <span style="opacity:0.6; margin-left:8px;">USD</span>
         </div>
     </div>
 
     <div class="action-grid">
         <button class="btn-action btn-add"><i class="fa-solid fa-plus"></i> Add Transaction</button>
-        <button class="btn-action btn-group"><i class="fa-solid fa-users"></i> Create Group</button>
+        <a asp-controller="App" asp-action="Group" class="btn-action btn-group"><i class="fa-solid fa-users"></i> Create Group</a>
     </div>
 
     <div class="stat-row">
         <div class="stat-card income">
             <div class="type"><i class="fa-solid fa-circle-arrow-down icon"></i> Income</div>
-            <div class="val">$4,250</div>
+            <div class="val">$@Model.IncomeTotal.ToString("N2")</div>
         </div>
         <div class="stat-card expense">
             <div class="type"><i class="fa-solid fa-circle-arrow-up icon"></i> Expenses</div>
-            <div class="val">$2,840</div>
+            <div class="val">$@Model.ExpenseTotal.ToString("N2")</div>
         </div>
     </div>
 
     <div class="debt-card">
         <div class="debt-header">
-            <span style="font-weight:700; color:#102a43;">Debt Summary</span>
+            <span style="font-weight:700; color:#102a43;">Cash Flow Summary</span>
             <i class="fa-solid fa-circle-info" style="color:#9e9e9e;"></i>
         </div>
         <div class="debt-item">
             <div class="debt-info">
-                <div class="debt-indicator" style="background:#d32f2f;"></div>
-                <span class="debt-label">You owe</span>
+                <div class="debt-indicator" style="background:#2e7d32;"></div>
+                <span class="debt-label">Income</span>
             </div>
-            <span class="debt-val" style="color:#d32f2f;">$200</span>
+            <span class="debt-val" style="color:#2e7d32;">$@Model.IncomeTotal.ToString("N2")</span>
         </div>
         <div class="debt-item">
             <div class="debt-info">
-                <div class="debt-indicator" style="background:#2e7d32;"></div>
-                <span class="debt-label">Others owe you</span>
+                <div class="debt-indicator" style="background:#d32f2f;"></div>
+                <span class="debt-label">Expenses</span>
             </div>
-            <span class="debt-val" style="color:#2e7d32;">$500</span>
+            <span class="debt-val" style="color:#d32f2f;">$@Model.ExpenseTotal.ToString("N2")</span>
         </div>
     </div>
 
@@ -81,70 +85,41 @@
     </div>
 
     <div class="transaction-list">
-        <div class="trans-card">
-            <div class="trans-left">
-                <div class="trans-icon-box bg-blue-light">
-                    <i class="fa-solid fa-cart-shopping"></i>
+        @if (Model.RecentTransactions.Any())
+        {
+            foreach (var transaction in Model.RecentTransactions)
+            {
+                <div class="trans-card">
+                    <div class="trans-left">
+                        <div class="trans-icon-box @(transaction.IsIncome ? "bg-green-light" : "bg-blue-light")">
+                            <i class="fa-solid @(transaction.IsIncome ? "fa-money-bill-wave" : "fa-cart-shopping")"></i>
+                        </div>
+                        <div class="trans-info">
+                            <h4>@transaction.Title</h4>
+                            <p>@transaction.Date.ToString("dd MMM yyyy, HH:mm")</p>
+                        </div>
+                    </div>
+                    <div class="trans-amount @(transaction.IsIncome ? "amt-positive" : "amt-negative")">
+                        @(transaction.IsIncome ? "+" : "-")$@transaction.Amount.ToString("N2")
+                    </div>
                 </div>
-                <div class="trans-info">
-                    <h4>Whole Foods Market</h4>
-                    <p>Today, 2:45 PM</p>
+            }
+        }
+        else
+        {
+            <div class="trans-card">
+                <div class="trans-left">
+                    <div class="trans-icon-box bg-gray-light">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+                    <div class="trans-info">
+                        <h4>No transactions yet</h4>
+                        <p>Add your first transaction to see it here</p>
+                    </div>
                 </div>
+                <div class="trans-amount amt-positive">$0.00</div>
             </div>
-            <div class="trans-amount amt-negative">-$84.20</div>
-        </div>
-
-        <div class="trans-card">
-            <div class="trans-left">
-                <div class="trans-icon-box bg-green-light">
-                    <i class="fa-solid fa-money-bill-wave"></i>
-                </div>
-                <div class="trans-info">
-                    <h4>Salary Deposit</h4>
-                    <p>Yesterday</p>
-                </div>
-            </div>
-            <div class="trans-amount amt-positive">+$3,200.00</div>
-        </div>
-
-        <div class="trans-card">
-            <div class="trans-left">
-                <div class="trans-icon-box bg-purple-light">
-                    <i class="fa-solid fa-clapperboard"></i>
-                </div>
-                <div class="trans-info">
-                    <h4>Netflix Subscription</h4>
-                    <p>Oct 24, 2023</p>
-                </div>
-            </div>
-            <div class="trans-amount amt-negative">-$15.99</div>
-        </div>
-
-        <div class="trans-card">
-            <div class="trans-left">
-                <div class="trans-icon-box bg-orange-light">
-                    <i class="fa-solid fa-car"></i>
-                </div>
-                <div class="trans-info">
-                    <h4>Uber Trip</h4>
-                    <p>Oct 23, 2023</p>
-                </div>
-            </div>
-            <div class="trans-amount amt-negative">-$24.50</div>
-        </div>
-
-        <div class="trans-card">
-            <div class="trans-left">
-                <div class="trans-icon-box bg-gray-light">
-                    <i class="fa-solid fa-utensils"></i>
-                </div>
-                <div class="trans-info">
-                    <h4>Starbucks Coffee</h4>
-                    <p>Oct 22, 2023</p>
-                </div>
-            </div>
-            <div class="trans-amount amt-negative">-$6.75</div>
-        </div>
+        }
     </div>
 </div>
 

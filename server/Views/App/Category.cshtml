@@ -2,6 +2,8 @@
     Layout = "_MobileLayout";
 }
 
+@model server.Model.AppCategoryViewModel
+
 <link rel="stylesheet" href="~/css/category.css" />
 
 <div class="mgmt-page">
@@ -18,7 +20,34 @@
 
     <!-- TAB 1: DANH SÁCH & PROGRESS -->
     <div id="tab-list" class="tab-content active">
-        <div id="category-display-container">Loading data...</div>
+        <div id="category-display-container">
+            @if (Model.Categories == null || Model.Categories.Count == 0)
+            {
+                <p>No categories found.</p>
+            }
+            else
+            {
+                @foreach (var cat in Model.Categories)
+                {
+                    <div class="cate-card" onclick="this.classList.toggle('active')">
+                        <div class="cate-header">
+                            <div class="cate-left">
+                                <div class="icon-box" style="background: #e6f7ff; color: #1890ff;">
+                                    <i class="@cat.Icon"></i>
+                                </div>
+                                <div class="cate-info">
+                                    <h4>@cat.CategoryName</h4>
+                                    <p>Categories managed</p>
+                                </div>
+                            </div>
+                            <div class="cate-status status-left">
+                                @cat.CategoryId
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
     </div>
 
     <!-- TAB 2: THÊM CATEGORY -->
@@ -86,69 +115,23 @@
 </div>
 
 <script>
-    let categories = [];
-    let categoryTypes = {}; // Map theo categoryId
-    // Ngân sách fix cứng để demo theo image_2c343a.png
-    const dummyBudgets = {
-        1: { spent: 245000, total: 200000 },
-        2: { spent: 108000, total: 150000 }
-    };
+    let categories = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Categories));
+    let categoryTypes = {};
 
-    async function loadAllData() {
-        const res = await apiClient.fetch('/categories'); //
-        if (res.ok) {
-            categories = await res.json();
-            
-            // Load types cho từng category
-            for (const cat of categories) {
-                const resType = await apiClient.fetch(`/categories/${cat.categoryId}/types`); //
-                if (resType.ok) categoryTypes[cat.categoryId] = await resType.json();
+    // --- LOAD CATEGORY TYPES ---
+    async function loadCategoryTypes() {
+        for (const cat of categories) {
+            try {
+                const res = await apiClient.fetch(`/categories/${cat.categoryId}/types`);
+                if (res.ok) {
+                    categoryTypes[cat.categoryId] = await res.json();
+                }
+            } catch (err) {
+                console.error(`Error loading types for category ${cat.categoryId}:`, err);
+                categoryTypes[cat.categoryId] = [];
             }
-            renderUI();
-            populateSelect();
         }
-    }
-
-    function renderUI() {
-        const container = document.getElementById('category-display-container');
-        container.innerHTML = categories.map(cat => {
-            const budget = dummyBudgets[cat.categoryId] || { spent: 50000, total: 100000 };
-            const percent = Math.min((budget.spent / budget.total) * 100, 100);
-            const isOver = budget.spent > budget.total;
-            const subTypes = categoryTypes[cat.categoryId] || [];
-
-            return `
-            <div class="cate-card" onclick="this.classList.toggle('active')">
-                <div class="cate-header">
-                    <div class="cate-left">
-                        <div class="icon-box" style="background: ${isOver ? '#fff1f0' : '#e6f7ff'}; color: ${isOver ? '#f5222d' : '#1890ff'};">
-                            <i class="${getIconClass(cat.icon)}"></i>
-                        </div>
-                        <div class="cate-info">
-                            <h4>${cat.categoryName}</h4>
-                            <p>$${budget.spent.toLocaleString()} / $${budget.total.toLocaleString()} spent</p>
-                        </div>
-                    </div>
-                    <div class="cate-status ${isOver ? 'status-over' : 'status-left'}">
-                        ${isOver ? `Over by $${(budget.spent - budget.total).toLocaleString()}` : `$${(budget.total - budget.spent).toLocaleString()} left`}
-                    </div>
-                </div>
-                <div class="progress-bar">
-                    <div class="progress-fill ${isOver ? 'bg-red' : 'bg-blue'}" style="width: ${percent}%;"></div>
-                </div>
-                ${subTypes.length > 0 ? `
-                    <div class="cate-dropbox">
-                        <p style="font-size: 11px; font-weight: 800; color: #9eb1c1; text-transform: uppercase; margin-bottom: 8px;">Loại nhỏ & Mô tả</p>
-                        ${subTypes.map(t => `
-                            <div class="type-item">
-                                <span class="type-name">${t.typeName}</span>
-                                <span class="type-desc">${t.description || 'Không có mô tả cho mục này.'}</span>
-                            </div>
-                        `).join('')}
-                    </div>
-                ` : ''}
-            </div>`;
-        }).join('');
+        populateSelect();
     }
 
     function switchTab(tabId) {
@@ -163,12 +146,7 @@
         select.innerHTML = categories.map(c => `<option value="${c.categoryId}">${c.categoryName}</option>`).join('');
     }
 
-    function getIconClass(dbIcon) {
-        const map = { 'food_icon.png': 'fa-solid fa-utensils', 'car_icon.png': 'fa-solid fa-car', 'cart_icon.png': 'fa-solid fa-cart-shopping', 'movie_icon.png': 'fa-solid fa-film' };
-        return map[dbIcon] || 'fa-solid fa-money-bill-wave';
-    }
-
-    // --- XỬ LÝ FORM SUBMIT ---
+    // --- FORM SUBMISSION ---
     document.getElementById('form-new-category').onsubmit = async (e) => {
         e.preventDefault();
         const iconInput = document.querySelector('input[name="catIcon"]:checked');
@@ -177,17 +155,23 @@
             icon: iconInput ? iconInput.value : 'fa-solid fa-money-bill-wave',
             budgetId: document.getElementById('catBudget').value ? parseInt(document.getElementById('catBudget').value) : null 
         };
-        const res = await apiClient.fetch('/categories', { method: 'POST', body: JSON.stringify(payload) }); //
-        if (res.ok) { alert("Created!"); loadAllData(); switchTab('list'); }
+        const res = await apiClient.fetch('/categories', { method: 'POST', body: JSON.stringify(payload) });
+        if (res.ok) { 
+            alert("Created!");
+            window.location.href = '/App/Category';
+        }
     };
 
     document.getElementById('form-new-type').onsubmit = async (e) => {
         e.preventDefault();
         const catId = document.getElementById('parentCatId').value;
         const payload = { typeName: document.getElementById('typeName').value, description: document.getElementById('typeDesc').value };
-        const res = await apiClient.fetch(`/categories/${catId}/types`, { method: 'POST', body: JSON.stringify(payload) }); //
-        if (res.ok) { alert("Created!"); loadAllData(); switchTab('list'); }
+        const res = await apiClient.fetch(`/categories/${catId}/types`, { method: 'POST', body: JSON.stringify(payload) });
+        if (res.ok) { 
+            alert("Created!");
+            window.location.href = '/App/Category';
+        }
     };
 
-    document.addEventListener('DOMContentLoaded', loadAllData);
+    document.addEventListener('DOMContentLoaded', loadCategoryTypes);
 </script>
