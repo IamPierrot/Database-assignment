@@ -12,7 +12,6 @@
     color: #102a43;
     margin-bottom: 4px;
 }
-
 .budget-desc {
     font-size: 13px;
     color: #627d98;
@@ -26,7 +25,6 @@
     padding: 4px;
     margin-bottom: 24px;
 }
-
 .tab-item {
     flex: 1;
     text-align: center;
@@ -37,11 +35,10 @@
     border-radius: 10px;
     cursor: pointer;
 }
-
 .tab-item.active {
     background: white;
     color: #2e7d32;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
 }
 
 /* Main Budget Card */
@@ -50,23 +47,20 @@
     border-radius: 20px;
     padding: 20px;
     margin-bottom: 24px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
 }
-
 .spent-label {
     font-size: 11px;
     color: #829ab1;
     font-weight: 700;
     letter-spacing: 1px;
 }
-
 .spent-amount {
     font-size: 28px;
     font-weight: 800;
     color: #102a43;
     margin: 8px 0;
 }
-
 .badge-used {
 
     float: right;
@@ -86,12 +80,10 @@
     margin: 12px 0;
     overflow: hidden;
 }
-
 .progress-fill {
     height: 100%;
     border-radius: 10px;
 }
-
 .limit-info {
     display: flex;
     justify-content: space-between;
@@ -107,7 +99,6 @@
     padding: 16px;
     margin-bottom: 12px;
 }
-
 /* .cat-header {
     display: flex;
     align-items: center;
@@ -147,20 +138,17 @@
     gap: 12px;
     margin-top: 20px;
 }
-
 .stat-box {
     background: #eef2ff;
     border-radius: 18px;
     padding: 16px;
 }
-
 .stat-label {
     font-size: 11px;
     color: #486581;
     font-weight: 700;
     margin-bottom: 8px;
 }
-
 .stat-value {
     font-size: 18px;
     font-weight: 800;
@@ -171,8 +159,8 @@
    1. PAGE LAYOUT
 ========================= */
 .budget-page {
-    padding: 12px;
-    padding-bottom: 84px;
+    padding: 20px;
+    padding-bottom: 100px;
     min-height: 100vh;
     background: #f8fafc;
 }
@@ -180,15 +168,15 @@
 .budget-title {
     margin-bottom: 8px;
 
-    font-size: 20px;
+    font-size: 24px;
     font-weight: 800;
     color: #102a43;
 }
 
 .budget-desc {
-    margin-bottom: 16px;
+    margin-bottom: 25px;
 
-    font-size: 12px;
+    font-size: 14px;
     color: #627d98;
 }
 
@@ -199,22 +187,22 @@
 .tab-switcher {
     display: flex;
     padding: 4px;
-    margin-bottom: 16px;
+    margin-bottom: 20px;
 
     background: #f0f4f8;
-    border-radius: 10px;
+    border-radius: 14px;
 }
 
 .tab-item {
     flex: 1;
-    padding: 7px;
+    padding: 10px;
 
     text-align: center;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     color: #627d98;
 
-    border-radius: 8px;
+    border-radius: 10px;
     cursor: pointer;
     transition: 0.3s;
 }
@@ -232,10 +220,10 @@
 ========================= */
 .swipe-item {
     position: relative;
-    margin-bottom: 12px;
+    margin-bottom: 16px;
 
     background: #d32f2f;
-    border-radius: 16px;
+    border-radius: 20px;
     overflow: hidden;
 }
 
@@ -247,7 +235,7 @@
     bottom: 0;
 
     display: flex;
-    width: 108px;
+    width: 120px;
     z-index: 1;
 }
 
@@ -258,7 +246,7 @@
     align-items: center;
     justify-content: center;
 
-    font-size: 16px;
+    font-size: 18px;
     color: white;
     cursor: pointer;
 }
@@ -281,10 +269,10 @@
     align-items: center;
     justify-content: space-between;
 
-    padding: 16px;
+    padding: 20px;
 
     background: white;
-    border-radius: 16px;
+    border-radius: 20px;
 
     cursor: grab;
     user-select: none;
@@ -303,25 +291,25 @@
 .cat-info {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 15px;
 }
 
 .cat-icon {
-    width: 40px;
-    height: 40px;
+    width: 45px;
+    height: 45px;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    font-size: 18px;
-    border-radius: 10px;
+    font-size: 20px;
+    border-radius: 12px;
 }
 
 .cat-details h4 {
     margin: 0;
 
-    font-size: 14px;
+    font-size: 15px;
     color: #102a43;
 }
 
@@ -341,7 +329,7 @@
 .limit-price {
     display: block;
 
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 800;
     color: #1b5e20;
 }
@@ -352,17 +340,17 @@
 ========================= */
 .add-fab {
     position: fixed;
-    bottom: 24px;
-    right: 20px;
+    bottom: 30px;
+    right: 25px;
 
-    width: 48px;
-    height: 48px;
+    width: 56px;
+    height: 56px;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    font-size: 20px;
+    font-size: 24px;
     color: white;
     text-decoration: none;
 

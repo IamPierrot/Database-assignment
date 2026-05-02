@@ -15,130 +15,125 @@
     </div>
 
     <div class="filter-scroll">
-        <button class="filter-chip chip-active" onclick="setFilter('all', this)"><i class="fa-solid fa-sliders"></i> All
-            Filters</button>
-            <button class="filter-chip chip-normal" onclick="setFilter('income', this)">Income</button>
-            <button class="filter-chip chip-normal" onclick="setFilter('expense', this)">Expenses</button>
-        </div>
-
-        <div class="transaction-list" id="transaction-container">
-            @if (Model.Transactions == null || Model.Transactions.Count == 0)
-            {
-                <div class="empty-state">
-                    <p>No transactions found.</p>
-                </div>
-            }
-            else
-            {
-                var groupedByDate = Model.Transactions
-                    .GroupBy(t => t.Date.Date)
-                    .OrderByDescending(g => g.Key);
-
-                @foreach (var dateGroup in groupedByDate)
-                {
-                    var today = DateTime.Today;
-                    var yesterday = today.AddDays(-1);
-                    var dateStr = dateGroup.Key.ToString("yyyy-MM-dd");
-                
-                    string dateLabel = dateGroup.Key == today ? "Today"
-                        : dateGroup.Key == yesterday ? "Yesterday"
-                        : dateGroup.Key.ToString("MMM d", System.Globalization.CultureInfo.InvariantCulture);
-                
-                    string dateSub = dateGroup.Key.ToString("MMM d", System.Globalization.CultureInfo.InvariantCulture);
-                    if (dateGroup.Key.Year < today.Year)
-                        dateSub = dateGroup.Key.ToString("MMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture);
-
-                    <div class="date-group-header">
-                        <span class="date-label">@dateLabel</span>
-                        <span class="date-small">@dateSub</span>
-                    </div>
-
-                    @foreach (var trans in dateGroup.OrderByDescending(t => t.Date))
-                    {
-                        var isIncome = trans.TransType?.Equals("income", StringComparison.OrdinalIgnoreCase) ?? false;
-                        var accountName = Model.AccountNames.TryGetValue(trans.AccountId, out var name) ? name : "Account";
-                        var transIcon = isIncome ? "fa-solid fa-arrow-down" : "fa-solid fa-arrow-up";
-                        var bgClass = isIncome ? "bg-green-light" : "bg-blue-light";
-
-                        <div class="trans-card" onclick="this.classList.toggle('active')" data-type="@trans.TransType"
-                             data-note="@(trans.Note?.ToLower() ?? "")">
-                            <div class="trans-main-info">
-                                <div class="trans-left">
-                                    <div class="trans-icon-box @bgClass">
-                                        <i class="@transIcon"></i>
-                                    </div>
-                                    <div class="trans-info">
-                                        <h4>@(trans.Note?.Trim().Length > 0 ? trans.Note : "Transaction")</h4>
-                                        <p>@accountName</p>
-                                    </div>
-                                </div>
-                                <div class="trans-amount @(isIncome ? "amt-positive" : "amt-negative")">
-                                    @(isIncome ? "+" : "-")@trans.Amount.ToString("N0")
-                                </div>
-                            </div>
-                            <div class="trans-details">
-                                <div class="detail-row">
-                                    <span class="detail-label">Account</span>
-                                    <span class="detail-value">@accountName</span>
-                                </div>
-                                <div class="detail-row">
-                                    <span class="detail-label">Type</span>
-                                    <span class="detail-value">@trans.TransType</span>
-                                </div>
-                                <div class="detail-row">
-                                    <span class="detail-label">Time</span>
-                                    <span class="detail-value">@trans.Date.ToString("dd/MM/yyyy")</span>
-                                </div>
-                            </div>
-                        </div>
-                    }
-                }
-            }
-        </div>
+        <button class="filter-chip chip-active" onclick="setFilter('all', this)"><i class="fa-solid fa-sliders"></i> All Filters</button>
+        <button class="filter-chip chip-normal" onclick="setFilter('income', this)">Income</button>
+        <button class="filter-chip chip-normal" onclick="setFilter('expense', this)">Expenses</button>
     </div>
 
-    <button class="fixed-plus-btn"
-            style="position:sticky; bottom:72px; margin-left: calc(100% - 48px - 14px); width:48px; height:48px; border-radius: 50%; background:#1b5e20; color:white; border:none; font-size:20px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);">
-        <a href="/App/AddTransaction" style="color: white; width: 100%; height: 100%; cursor: pointer;">
-            <i class="fa-solid fa-plus"></i>
-        </a>
-    </button>
-
-
-    <script>
-        let currentFilter = 'all';
-
-        function handleSearch() {
-            handleFilterAndSearch();
+    <div class="transaction-list" id="transaction-container">
+        @if (Model.Transactions == null || Model.Transactions.Count == 0)
+        {
+            <div class="empty-state"><p>No transactions found.</p></div>
         }
+        else
+        {
+            var groupedByDate = Model.Transactions
+                .GroupBy(t => t.Date.Date)
+                .OrderByDescending(g => g.Key);
 
-        function handleFilterAndSearch() {
-            const keyword = document.getElementById('txtSearch').value.toLowerCase();
+            @foreach (var dateGroup in groupedByDate)
+            {
+                var today = DateTime.Today;
+                var yesterday = today.AddDays(-1);
+                var dateStr = dateGroup.Key.ToString("yyyy-MM-dd");
+                
+                string dateLabel = dateGroup.Key == today ? "Today" 
+                    : dateGroup.Key == yesterday ? "Yesterday"
+                    : dateGroup.Key.ToString("MMM d", System.Globalization.CultureInfo.InvariantCulture);
+                
+                string dateSub = dateGroup.Key.ToString("MMM d", System.Globalization.CultureInfo.InvariantCulture);
+                if (dateGroup.Key.Year < today.Year)
+                    dateSub = dateGroup.Key.ToString("MMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture);
+
+                <div class="date-group-header">
+                    <span class="date-label">@dateLabel</span>
+                    <span class="date-small">@dateSub</span>
+                </div>
+
+                @foreach (var trans in dateGroup.OrderByDescending(t => t.Date))
+                {
+                    var isIncome = trans.TransType?.Equals("income", StringComparison.OrdinalIgnoreCase) ?? false;
+                    var accountName = Model.AccountNames.TryGetValue(trans.AccountId, out var name) ? name : "Account";
+                    var transIcon = isIncome ? "fa-solid fa-arrow-down" : "fa-solid fa-arrow-up";
+                    var bgClass = isIncome ? "bg-green-light" : "bg-blue-light";
+
+                    <div class="trans-card" onclick="this.classList.toggle('active')" data-type="@trans.TransType" data-note="@(trans.Note?.ToLower() ?? "")">
+                        <div class="trans-main-info">
+                            <div class="trans-left">
+                                <div class="trans-icon-box @bgClass">
+                                    <i class="@transIcon"></i>
+                                </div>
+                                <div class="trans-info">
+                                    <h4>@(trans.Note?.Trim().Length > 0 ? trans.Note : "Transaction")</h4>
+                                    <p>@accountName</p>
+                                </div>
+                            </div>
+                            <div class="trans-amount @(isIncome ? "amt-positive" : "amt-negative")">
+                                @(isIncome ? "+" : "-")@trans.Amount.ToString("N0")
+                            </div>
+                        </div>
+                        <div class="trans-details">
+                            <div class="detail-row">
+                                <span class="detail-label">Account</span>
+                                <span class="detail-value">@accountName</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Type</span>
+                                <span class="detail-value">@trans.TransType</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Time</span>
+                                <span class="detail-value">@trans.Date.ToString("dd/MM/yyyy")</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        }
+    </div>
+</div>
+
+<button class="fixed-plus-btn" style="position:sticky; bottom:80px; margin-left: calc(100% - 56px - 16px); width:56px; height:56px; border-radius: 50%; background:#1b5e20; color:white; border:none; font-size:24px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);">
+    <a href="/App/AddTransaction" style="color: white; width: 100%; height: 100%; cursor: pointer;">
+        <i class="fa-solid fa-plus"></i>
+    </a>
+</button>
+
+
+<script>
+let currentFilter = 'all';
+
+function handleSearch() {
+    handleFilterAndSearch();
+}
+
+function handleFilterAndSearch() {
+    const keyword = document.getElementById('txtSearch').value.toLowerCase();
     
-            const cards = document.querySelectorAll('.trans-card');
-            let visibleCount = 0;
+    const cards = document.querySelectorAll('.trans-card');
+    let visibleCount = 0;
     
-            cards.forEach(card => {
-                const transType = card.getAttribute('data-type') || '';
-                const note = card.getAttribute('data-note') || '';
+    cards.forEach(card => {
+        const transType = card.getAttribute('data-type') || '';
+        const note = card.getAttribute('data-note') || '';
         
-                const matchesSearch = note.includes(keyword);
-                const matchesFilter = currentFilter === 'all' || transType === currentFilter;
-                const shouldShow = matchesSearch && matchesFilter;
+        const matchesSearch = note.includes(keyword);
+        const matchesFilter = currentFilter === 'all' || transType === currentFilter;
+        const shouldShow = matchesSearch && matchesFilter;
         
-                card.style.display = shouldShow ? 'block' : 'none';
-                if (shouldShow) visibleCount++;
-            });
-        }
+        card.style.display = shouldShow ? 'block' : 'none';
+        if (shouldShow) visibleCount++;
+    });
+}
 
-        function setFilter(type, btnElement) {
-            currentFilter = type;
+function setFilter(type, btnElement) {
+    currentFilter = type;
     
-            document.querySelectorAll('.filter-chip')
-                .forEach(el => el.classList.remove('chip-active'));
+    document.querySelectorAll('.filter-chip')
+        .forEach(el => el.classList.remove('chip-active'));
     
-            btnElement.classList.add('chip-active');
+    btnElement.classList.add('chip-active');
     
-            handleFilterAndSearch();
-        }
-    </script>
+    handleFilterAndSearch();
+}
+</script>
