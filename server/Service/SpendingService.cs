@@ -6,6 +6,7 @@ namespace server.Service;
 public interface ISpendingService
 {
     Task<List<ExpenseModel>> GetMyExpensesAsync(int userId, CancellationToken cancellationToken = default);
+    Task<List<GroupExpenseItemModel>> GetGroupExpensesAsync(int userId, int groupId, CancellationToken cancellationToken = default);
     Task<ExpenseModel?> GetExpenseByIdAsync(int userId, int expenseId, CancellationToken cancellationToken = default);
     Task<int> CreateExpenseAsync(int userId, CreateExpenseRequest request, CancellationToken cancellationToken = default);
     Task<bool> UpdateExpenseAsync(int userId, int expenseId, UpdateExpenseRequest request, CancellationToken cancellationToken = default);
@@ -13,6 +14,7 @@ public interface ISpendingService
     Task<List<ExpenseSplitModel>> GetExpenseSplitsAsync(int userId, int expenseId, CancellationToken cancellationToken = default);
     Task<bool> ReplaceExpenseSplitsAsync(int userId, int expenseId, IReadOnlyCollection<CreateExpenseSplitRequest> splits, CancellationToken cancellationToken = default);
     Task<List<DebtModel>> GetMyDebtsAsync(int userId, CancellationToken cancellationToken = default);
+    Task<List<GroupDebtItemModel>> GetGroupDebtsAsync(int userId, int groupId, CancellationToken cancellationToken = default);
     Task<DebtModel?> GetDebtByIdAsync(int userId, int debtId, CancellationToken cancellationToken = default);
     Task<int> CreateDebtAsync(int userId, CreateDebtRequest request, CancellationToken cancellationToken = default);
     Task<bool> UpdateDebtAsync(int userId, int debtId, UpdateDebtRequest request, CancellationToken cancellationToken = default);
@@ -58,6 +60,58 @@ public class SpendingService(IMySqlConnectionFactory connectionFactory) : ISpend
                 TotalAmount = reader.GetDecimal("total_amount"),
                 GroupId = reader.GetInt32("group_id"),
                 PayerId = reader.GetInt32("payer_id")
+            });
+        }
+
+        return expenses;
+    }
+
+    public async Task<List<GroupExpenseItemModel>> GetGroupExpensesAsync(int userId, int groupId, CancellationToken cancellationToken = default)
+    {
+        var expenses = new List<GroupExpenseItemModel>();
+
+        await using var connection = _connectionFactory.CreateConnection();
+        await connection.OpenAsync(cancellationToken);
+
+        const string sql = @"
+            SELECT e.expense_id,
+                   e.title,
+                   e.note,
+                   e.date,
+                   e.total_amount,
+                   e.group_id,
+                   e.payer_id,
+                   u.username AS payer_name,
+                   COUNT(es.user_id) AS split_count
+            FROM expense e
+            INNER JOIN user_group ug ON e.group_id = ug.group_id
+            INNER JOIN `user` u ON e.payer_id = u.user_id
+            LEFT JOIN expense_split es ON es.expense_id = e.expense_id
+            WHERE ug.user_id = @user_id
+              AND e.group_id = @group_id
+            GROUP BY e.expense_id, e.title, e.note, e.date, e.total_amount, e.group_id, e.payer_id, u.username
+            ORDER BY e.date DESC, e.expense_id DESC;";
+
+        await using var command = new MySqlCommand(sql, connection);
+        command.Parameters.AddWithValue("@user_id", userId);
+        command.Parameters.AddWithValue("@group_id", groupId);
+
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var noteOrdinal = reader.GetOrdinal("note");
+
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            expenses.Add(new GroupExpenseItemModel
+            {
+                ExpenseId = reader.GetInt32("expense_id"),
+                Title = reader.GetString("title"),
+                Note = reader.IsDBNull(noteOrdinal) ? null : reader.GetString(noteOrdinal),
+                Date = reader.GetDateTime("date"),
+                TotalAmount = reader.GetDecimal("total_amount"),
+                GroupId = reader.GetInt32("group_id"),
+                PayerId = reader.GetInt32("payer_id"),
+                PayerName = reader.GetString("payer_name"),
+                SplitCount = Convert.ToInt32(reader["split_count"])
             });
         }
 
@@ -411,6 +465,62 @@ public class SpendingService(IMySqlConnectionFactory connectionFactory) : ISpend
                 ExpenseId = reader.GetInt32("expense_id"),
                 CreditorId = reader.GetInt32("creditor_id"),
                 DebtorId = reader.GetInt32("debtor_id")
+            });
+        }
+
+        return debts;
+    }
+
+    public async Task<List<GroupDebtItemModel>> GetGroupDebtsAsync(int userId, int groupId, CancellationToken cancellationToken = default)
+    {
+        var debts = new List<GroupDebtItemModel>();
+
+        await using var connection = _connectionFactory.CreateConnection();
+        await connection.OpenAsync(cancellationToken);
+
+        const string sql = @"
+            SELECT d.debt_id,
+                   d.name,
+                   d.amount,
+                   d.expense_id,
+                   d.creditor_id,
+                   d.debtor_id,
+                   exp.title AS expense_title,
+                   creditor.username AS creditor_name,
+                   debtor.username AS debtor_name,
+                   IFNULL((SELECT SUM(s.amount) FROM settlement s WHERE s.debt_id = d.debt_id), 0) AS paid_amount
+            FROM debt d
+            INNER JOIN expense exp ON d.expense_id = exp.expense_id
+            INNER JOIN user_group ug ON exp.group_id = ug.group_id
+            INNER JOIN `user` creditor ON d.creditor_id = creditor.user_id
+            INNER JOIN `user` debtor ON d.debtor_id = debtor.user_id
+            WHERE ug.user_id = @user_id
+              AND exp.group_id = @group_id
+            ORDER BY d.debt_id DESC;";
+
+        await using var command = new MySqlCommand(sql, connection);
+        command.Parameters.AddWithValue("@user_id", userId);
+        command.Parameters.AddWithValue("@group_id", groupId);
+
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var amount = reader.GetDecimal("amount");
+            var paidAmount = Convert.ToDecimal(reader["paid_amount"]);
+
+            debts.Add(new GroupDebtItemModel
+            {
+                DebtId = reader.GetInt32("debt_id"),
+                Name = reader.GetString("name"),
+                Amount = amount,
+                PaidAmount = paidAmount,
+                RemainingAmount = Math.Max(amount - paidAmount, 0),
+                ExpenseId = reader.GetInt32("expense_id"),
+                ExpenseTitle = reader.GetString("expense_title"),
+                CreditorId = reader.GetInt32("creditor_id"),
+                CreditorName = reader.GetString("creditor_name"),
+                DebtorId = reader.GetInt32("debtor_id"),
+                DebtorName = reader.GetString("debtor_name")
             });
         }
 

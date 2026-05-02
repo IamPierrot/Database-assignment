@@ -18,6 +18,12 @@ public interface IReportService
         DateTime fromDate,
         DateTime toDate,
         CancellationToken cancellationToken = default);
+
+    Task<List<SpendingByCategoryItem>> GetSpendingByCategoryAsync(
+        int userId,
+        DateTime fromDate,
+        DateTime toDate,
+        CancellationToken cancellationToken = default);
 }
 
 public class ReportService(IMySqlConnectionFactory connectionFactory) : IReportService
@@ -102,5 +108,53 @@ public class ReportService(IMySqlConnectionFactory connectionFactory) : IReportS
         }
 
         return reports;
+    }
+
+    public async Task<List<SpendingByCategoryItem>> GetSpendingByCategoryAsync(
+        int userId,
+        DateTime fromDate,
+        DateTime toDate,
+        CancellationToken cancellationToken = default)
+    {
+        var spending = new List<SpendingByCategoryItem>();
+
+        await using var connection = _connectionFactory.CreateConnection();
+        await connection.OpenAsync(cancellationToken);
+
+        const string sql = @"
+            SELECT 
+                c.category_id,
+                c.category_name,
+                SUM(t.amount) AS total_spent,
+                COUNT(t.transaction_id) AS transaction_count
+            FROM transaction t
+            INNER JOIN transaction_category_type tct ON t.transaction_id = tct.transaction_id
+            INNER JOIN category_type ct ON tct.cate_type_id = ct.cate_type_id
+            INNER JOIN category c ON ct.category_id = c.category_id
+            WHERE t.user_id = @p_user_id
+                AND t.trans_type = 'expense'
+                AND DATE(t.date) >= @p_from_date
+                AND DATE(t.date) <= @p_to_date
+            GROUP BY c.category_id, c.category_name
+            ORDER BY total_spent DESC;";
+
+        await using var command = new MySqlCommand(sql, connection);
+        command.Parameters.AddWithValue("@p_user_id", userId);
+        command.Parameters.AddWithValue("@p_from_date", fromDate.Date);
+        command.Parameters.AddWithValue("@p_to_date", toDate.Date);
+
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            spending.Add(new SpendingByCategoryItem
+            {
+                CategoryId = reader.GetInt32("category_id"),
+                CategoryName = reader.GetString("category_name"),
+                TotalSpent = reader.GetDecimal("total_spent"),
+                TransactionCount = reader.GetInt32("transaction_count")
+            });
+        }
+
+        return spending;
     }
 }

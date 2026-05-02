@@ -24,107 +24,162 @@
         <div class="label">Total Balance</div>
         <div class="amount">$@Model.TotalBalance.ToString("N2")</div>
         <div class="trend">
-            <i class="fa-solid fa-arrow-trend-up"></i> @((Model.IncomeTotal - Model.ExpenseTotal) >= 0 ? "+" : "")@((Model.IncomeTotal - Model.ExpenseTotal).ToString("N2")) <span style="opacity:0.6; margin-left:8px;">USD</span>
+            <i class="fa-solid fa-arrow-trend-up"></i> @((Model.IncomeTotal - Model.ExpenseTotal) >= 0 ? "+" :
+                                                                                                "")@((Model.IncomeTotal - Model.ExpenseTotal).ToString("N2")) <span
+            style="opacity:0.6; margin-left:8px;">USD</span>
         </div>
     </div>
 
     <div class="action-grid">
-        <button class="btn-action btn-add"><i class="fa-solid fa-plus"></i> Add Transaction</button>
-        <a asp-controller="App" asp-action="Group" class="btn-action btn-group"><i class="fa-solid fa-users"></i> Create Group</a>
-    </div>
+        <a asp-controller="App" asp-action="AddTransaction" class="btn-action btn-add"><i class="fa-solid fa-plus"></i>
+            Add Transaction</a>
 
-    <div class="stat-row">
-        <div class="stat-card income">
-            <div class="type"><i class="fa-solid fa-circle-arrow-down icon"></i> Income</div>
-            <div class="val">$@Model.IncomeTotal.ToString("N2")</div>
-        </div>
-        <div class="stat-card expense">
-            <div class="type"><i class="fa-solid fa-circle-arrow-up icon"></i> Expenses</div>
-            <div class="val">$@Model.ExpenseTotal.ToString("N2")</div>
-        </div>
-    </div>
 
-    <div class="debt-card">
-        <div class="debt-header">
-            <span style="font-weight:700; color:#102a43;">Cash Flow Summary</span>
-            <i class="fa-solid fa-circle-info" style="color:#9e9e9e;"></i>
-        </div>
-        <div class="debt-item">
-            <div class="debt-info">
-                <div class="debt-indicator" style="background:#2e7d32;"></div>
-                <span class="debt-label">Income</span>
+            <a asp-controller="App" asp-action="Group" class="btn-action btn-group"><i class="fa-solid fa-users"></i> Create
+                Group</a>
             </div>
-            <span class="debt-val" style="color:#2e7d32;">$@Model.IncomeTotal.ToString("N2")</span>
-        </div>
-        <div class="debt-item">
-            <div class="debt-info">
-                <div class="debt-indicator" style="background:#d32f2f;"></div>
-                <span class="debt-label">Expenses</span>
-            </div>
-            <span class="debt-val" style="color:#d32f2f;">$@Model.ExpenseTotal.ToString("N2")</span>
-        </div>
-    </div>
 
-    <div class="chart-card">
-        <div class="chart-header">
-            <span style="font-weight:700; color:#102a43;">Spending analysis</span>
-            <span style="color:#2e7d32; font-size:12px; font-weight:700;">View Reports</span>
-        </div>
-        <div class="chart-bars">
-            <div class="bar" style="height: 40%;"><span class="bar-label">Food</span></div>
-            <div class="bar" style="height: 60%;"><span class="bar-label">Rent</span></div>
-            <div class="bar active" style="height: 85%;"><span class="bar-label" style="color:#2e7d32; font-weight:700;">Leisure</span></div>
-            <div class="bar" style="height: 30%;"><span class="bar-label">Bills</span></div>
-            <div class="bar" style="height: 50%;"><span class="bar-label">Other</span></div>
-        </div>
-    </div>
-
-    <div class="recent-header">
-        <h3>Recent Transactions</h3>
-        <a href="/App/Activity" class="see-all">See All</a>
-    </div>
-
-    <div class="transaction-list">
-        @if (Model.RecentTransactions.Any())
-        {
-            foreach (var transaction in Model.RecentTransactions)
-            {
-                <div class="trans-card">
-                    <div class="trans-left">
-                        <div class="trans-icon-box @(transaction.IsIncome ? "bg-green-light" : "bg-blue-light")">
-                            <i class="fa-solid @(transaction.IsIncome ? "fa-money-bill-wave" : "fa-cart-shopping")"></i>
-                        </div>
-                        <div class="trans-info">
-                            <h4>@transaction.Title</h4>
-                            <p>@transaction.Date.ToString("dd MMM yyyy, HH:mm")</p>
-                        </div>
-                    </div>
-                    <div class="trans-amount @(transaction.IsIncome ? "amt-positive" : "amt-negative")">
-                        @(transaction.IsIncome ? "+" : "-")$@transaction.Amount.ToString("N2")
-                    </div>
+            <div class="stat-row">
+                <div class="stat-card income">
+                    <div class="type"><i class="fa-solid fa-circle-arrow-down icon"></i> Income</div>
+                    <div class="val">$@Model.IncomeTotal.ToString("N2")</div>
                 </div>
+                <div class="stat-card expense">
+                    <div class="type"><i class="fa-solid fa-circle-arrow-up icon"></i> Expenses</div>
+                    <div class="val">$@Model.ExpenseTotal.ToString("N2")</div>
+                </div>
+            </div>
+
+            <div class="debt-card">
+                <div class="debt-header">
+                    <span style="font-weight:700; color:#102a43;">Cash Flow Summary</span>
+                    <i class="fa-solid fa-circle-info" style="color:#9e9e9e;"></i>
+                </div>
+                <div class="debt-item">
+                    <div class="debt-info">
+                        <div class="debt-indicator" style="background:#2e7d32;"></div>
+                        <span class="debt-label">Income</span>
+                    </div>
+                    <span class="debt-val" style="color:#2e7d32;">$@Model.IncomeTotal.ToString("N2")</span>
+                </div>
+                <div class="debt-item">
+                    <div class="debt-info">
+                        <div class="debt-indicator" style="background:#d32f2f;"></div>
+                        <span class="debt-label">Expenses</span>
+                    </div>
+                    <span class="debt-val" style="color:#d32f2f;">$@Model.ExpenseTotal.ToString("N2")</span>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <span style="font-weight:700; color:#102a43;">Spending analysis</span>
+                    <span style="color:#2e7d32; font-size:12px; font-weight:700;">View Reports</span>
+                </div>
+                <div class="chart-bars" id="spendingChart">
+                    <!-- Dynamically loaded from API -->
+                    <div style="text-align:center; color:#829ab1; padding:20px; font-size:14px;">Loading...</div>
+                </div>
+            </div>
+
+            <div class="recent-header">
+                <h3>Recent Transactions</h3>
+                <a href="/App/Activity" class="see-all">See All</a>
+            </div>
+
+            <div class="transaction-list">
+                @if (Model.RecentTransactions.Any())
+                {
+                    foreach (var transaction in Model.RecentTransactions)
+                    {
+                        <div class="trans-card">
+                            <div class="trans-left">
+                                <div class="trans-icon-box @(transaction.IsIncome ? "bg-green-light" : "bg-blue-light")">
+                                    <i class="fa-solid @(transaction.IsIncome ? "fa-money-bill-wave" : "fa-cart-shopping")"></i>
+                                </div>
+                                <div class="trans-info">
+                                    <h4>@transaction.Title</h4>
+                                    <p>@transaction.Date.ToString("dd MMM yyyy, HH:mm")</p>
+                                </div>
+                            </div>
+                            <div class="trans-amount @(transaction.IsIncome ? "amt-positive" : "amt-negative")">
+                                @(transaction.IsIncome ? "+" : "-")$@transaction.Amount.ToString("N2")
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="trans-card">
+                        <div class="trans-left">
+                            <div class="trans-icon-box bg-gray-light">
+                                <i class="fa-solid fa-receipt"></i>
+                            </div>
+                            <div class="trans-info">
+                                <h4>No transactions yet</h4>
+                                <p>Add your first transaction to see it here</p>
+                            </div>
+                        </div>
+                        <div class="trans-amount amt-positive">$0.00</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <button class="fixed-plus-btn"
+                style="position:sticky; bottom:80px; margin-left: calc(100% - 56px - 16px); width:56px; height:56px; border-radius: 50%; background:#1b5e20; color:white; border:none; font-size:24px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);">
+            <a href="/App/AddTransaction" style="color: white; width: 100%; height: 100%; cursor: pointer;">
+                <i class="fa-solid fa-plus"></i>
+            </a>
+        </button>
+
+        <script>
+            async function loadSpendingAnalysis() {
+                try {
+                    const today = new Date();
+                    const thirtyDaysAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+            
+                    const fromDate = thirtyDaysAgo.toISOString().split('T')[0];
+                    const toDate = today.toISOString().split('T')[0];
+
+                    const res = await apiClient.fetch(`/reports/spending-by-category?fromDate=${fromDate}&toDate=${toDate}`);
+            
+                    if (!res.ok) {
+                        throw new Error('Failed to load spending data');
+                    }
+
+                    const data = await res.json();
+                    renderSpendingChart(data);
+                } catch (err) {
+                    console.error('Error loading spending analysis:', err);
+                    const chart = document.getElementById('spendingChart');
+                    chart.innerHTML = '<div style="text-align:center; color:#d32f2f; padding:20px; font-size:14px;">Unable to load spending data</div>';
+                }
             }
-        }
-        else
-        {
-            <div class="trans-card">
-                <div class="trans-left">
-                    <div class="trans-icon-box bg-gray-light">
-                        <i class="fa-solid fa-receipt"></i>
-                    </div>
-                    <div class="trans-info">
-                        <h4>No transactions yet</h4>
-                        <p>Add your first transaction to see it here</p>
-                    </div>
-                </div>
-                <div class="trans-amount amt-positive">$0.00</div>
-            </div>
-        }
-    </div>
-</div>
 
-<button class="fixed-plus-btn" style="position:sticky; bottom:80px; margin-left: calc(100% - 56px - 16px); width:56px; height:56px; border-radius: 50%; background:#1b5e20; color:white; border:none; font-size:24px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);">
-    <a href="/App/AddTransaction" style="color: white; width: 100%; height: 100%; cursor: pointer;">
-        <i class="fa-solid fa-plus"></i>
-    </a>
-</button>
+            function renderSpendingChart(spending) {
+                const chart = document.getElementById('spendingChart');
+        
+                if (!spending || spending.length === 0) {
+                    chart.innerHTML = '<div style="text-align:center; color:#829ab1; padding:20px; font-size:14px;">No expenses this month</div>';
+                    return;
+                }
+
+                // Find max amount to calculate proportional heights
+                const maxSpent = Math.max(...spending.map(s => s.totalSpent));
+        
+                chart.innerHTML = spending.map((item, idx) => {
+                    const heightPercent = (item.totalSpent / maxSpent) * 100;
+                    const isHighest = item.totalSpent === maxSpent;
+            
+                    return `
+                                                                <div class="bar" style="height: ${heightPercent}%;">
+                                                                    <span class="bar-label" style="${isHighest ? 'color:#2e7d32; font-weight:700;' : ''}">${item.categoryName}</span>
+                                                                </div>
+                                                            `;
+                }).join('');
+            }
+
+            // Load spending analysis on page load
+            document.addEventListener('DOMContentLoaded', loadSpendingAnalysis);
+        </script>

@@ -50,6 +50,44 @@ public partial class UserController(IMySqlConnectionFactory connectionFactory, I
         return Ok(users);
     }
 
+    [HttpGet("search")]
+    public async Task<ActionResult<IEnumerable<UserLookupModel>>> SearchUsers([FromQuery] string? query)
+    {
+        var users = new List<UserLookupModel>();
+
+        var term = query?.Trim();
+        if (string.IsNullOrWhiteSpace(term))
+        {
+            return Ok(users);
+        }
+
+        await using var connection = _connectionFactory.CreateConnection();
+        await connection.OpenAsync();
+
+        const string sql = @"
+            SELECT user_id, username, email
+            FROM `user`
+            WHERE username LIKE @term OR email LIKE @term
+            ORDER BY username
+            LIMIT 8;";
+
+        await using var command = new MySqlCommand(sql, connection);
+        command.Parameters.AddWithValue("@term", $"%{term}%");
+
+        await using var reader = await command.ExecuteReaderAsync();
+        while (await reader.ReadAsync())
+        {
+            users.Add(new UserLookupModel
+            {
+                UserId = reader.GetInt32("user_id"),
+                Username = reader.GetString("username"),
+                Email = reader.GetString("email")
+            });
+        }
+
+        return Ok(users);
+    }
+
     [HttpGet("{id:int}")]
     public async Task<ActionResult<UserModel>> GetUserById(int id)
     {

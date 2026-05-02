@@ -1,0 +1,503 @@
+/* ==================== GLOBAL ANIMATIONS & TRANSITIONS ==================== */
+
+/* Smooth page fade-in */
+body {
+    animation: pageLoad 0.4s ease-out;
+}
+
+@keyframes pageLoad {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==================== BUTTONS ==================== */
+
+button,
+.btn-action,
+.btn-save,
+.btn-primary,
+a.btn-action {
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+button:hover,
+.btn-action:hover,
+.btn-save:hover,
+.btn-primary:hover,
+a.btn-action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+button:active,
+.btn-action:active,
+.btn-save:active,
+.btn-primary:active,
+a.btn-action:active {
+    transform: translateY(0);
+}
+
+/* Button ripple effect */
+button::after,
+.btn-action::after,
+.btn-save::after,
+.btn-primary::after,
+a.btn-action::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+button:active::after,
+.btn-action:active::after,
+.btn-save:active::after {
+    animation: ripple 0.6s ease-out;
+}
+
+@keyframes ripple {
+    from {
+        width: 0;
+        height: 0;
+        opacity: 1;
+    }
+
+    to {
+        width: 300px;
+        height: 300px;
+        opacity: 0;
+    }
+}
+
+/* ==================== FORM INPUTS ==================== */
+
+input,
+select,
+textarea {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    transform: scale(1.02);
+    box-shadow: 0 4px 12px rgba(46, 125, 50, 0.15);
+}
+
+/* Label animation */
+.input-group label {
+    display: block;
+    transition: all 0.3s ease;
+}
+
+input:focus~label,
+input:not(:placeholder-shown)~label {
+    color: #2e7d32;
+    font-weight: 600;
+}
+
+/* ==================== CARDS & CONTAINERS ==================== */
+
+.cate-card,
+.item-card,
+.trans-card,
+.profile-card,
+.balance-card,
+.stat-card {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.cate-card:hover,
+.item-card:hover,
+.trans-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* ==================== MODALS & OVERLAYS ==================== */
+
+.modal-overlay {
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-content {
+    animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==================== TABS ==================== */
+
+.tab-btn {
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.tab-btn.active {
+    animation: tabActive 0.3s ease;
+}
+
+@keyframes tabActive {
+    0% {
+        opacity: 0.8;
+        transform: scale(0.95);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.tab-content {
+    animation: contentFadeIn 0.4s ease;
+}
+
+@keyframes contentFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==================== LOADING STATES ==================== */
+
+.loading {
+    animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.5;
+    }
+}
+
+/* Loading spinner */
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #f0f4f8;
+    border-top-color: #2e7d32;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Skeleton loader */
+.skeleton {
+    background: linear-gradient(90deg, #f0f4f8 25%, #e0e7f1 50%, #f0f4f8 75%);
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* ==================== TRANSITIONS ==================== */
+
+/* Smooth page transitions */
+.page-transition {
+    animation: pageTransitionIn 0.5s ease-out;
+}
+
+@keyframes pageTransitionIn {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* ==================== CHECKBOXES & RADIO BUTTONS ==================== */
+
+input[type="checkbox"],
+input[type="radio"] {
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+input[type="checkbox"]:hover,
+input[type="radio"]:hover {
+    transform: scale(1.1);
+}
+
+input[type="checkbox"]:checked,
+input[type="radio"]:checked {
+    animation: scaleIn 0.3s ease;
+}
+
+@keyframes scaleIn {
+    from {
+        transform: scale(0.8);
+    }
+
+    to {
+        transform: scale(1);
+    }
+}
+
+/* ==================== LISTS & ITEMS ==================== */
+
+.type-item,
+.debt-item,
+.transaction-list>div {
+    animation: listItemFadeIn 0.4s ease forwards;
+}
+
+@keyframes listItemFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.type-item:nth-child(1) {
+    animation-delay: 0.05s;
+}
+
+.type-item:nth-child(2) {
+    animation-delay: 0.1s;
+}
+
+.type-item:nth-child(3) {
+    animation-delay: 0.15s;
+}
+
+.type-item:nth-child(4) {
+    animation-delay: 0.2s;
+}
+
+.type-item:nth-child(5) {
+    animation-delay: 0.25s;
+}
+
+.type-item:nth-child(n+6) {
+    animation-delay: 0.3s;
+}
+
+/* ==================== ICONS ==================== */
+
+i[class*="fa-"] {
+    transition: all 0.3s ease;
+}
+
+button:hover i,
+.btn-action:hover i {
+    transform: translateY(-2px);
+}
+
+.expand-icon {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ==================== BADGES & INDICATORS ==================== */
+
+.type-count,
+.cate-status,
+.badge {
+    transition: all 0.3s ease;
+    animation: fadeInScale 0.4s ease;
+}
+
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* ==================== FORM VALIDATION ==================== */
+
+input:invalid {
+    animation: shake 0.3s ease;
+}
+
+@keyframes shake {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-5px);
+    }
+
+    75% {
+        transform: translateX(5px);
+    }
+}
+
+input:valid {
+    border-color: #2e7d32;
+}
+
+/* ==================== SUCCESS & ERROR STATES ==================== */
+
+.success {
+    animation: successPulse 0.5s ease;
+}
+
+@keyframes successPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.7);
+    }
+
+    70% {
+        box-shadow: 0 0 0 10px rgba(46, 125, 50, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(46, 125, 50, 0);
+    }
+}
+
+.error {
+    animation: errorShake 0.4s ease;
+}
+
+@keyframes errorShake {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    10%,
+    30%,
+    50%,
+    70%,
+    90% {
+        transform: translateX(-5px);
+    }
+
+    20%,
+    40%,
+    60%,
+    80% {
+        transform: translateX(5px);
+    }
+}
+
+/* ==================== DROPDOWN & SELECT ==================== */
+
+select {
+    cursor: pointer;
+}
+
+select:hover {
+    border-color: #2e7d32;
+}
+
+/* ==================== CHEVRONS & TOGGLES ==================== */
+
+.chevron,
+.toggle-icon {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ==================== HOVER EFFECTS ==================== */
+
+.hover-lift {
+    transition: all 0.3s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+
+/* ==================== FOCUS STATES ==================== */
+
+*:focus-visible {
+    outline: 2px solid #2e7d32;
+    outline-offset: 2px;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid #2e7d32;
+    outline-offset: 2px;
+}
+
+/* ==================== ANIMATIONS DISABLED ==================== */
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

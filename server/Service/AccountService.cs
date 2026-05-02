@@ -11,6 +11,7 @@ public interface IAccountService
     Task<bool> UpdateAccountAsync(int userId, int accountId, UpdateAccountRequest request, CancellationToken cancellationToken = default);
     Task<bool> DeleteAccountAsync(int userId, int accountId, CancellationToken cancellationToken = default);
     Task<AccountModel?> GetOwnedAccountAsync(MySqlConnection connection, MySqlTransaction? transaction, int userId, int accountId, CancellationToken cancellationToken = default);
+    Task<List<AccountTypeModel>> GetAccountTypesAsync(CancellationToken cancellationToken = default);
 }
 
 public class AccountService(IMySqlConnectionFactory connectionFactory) : IAccountService
@@ -135,6 +136,30 @@ public class AccountService(IMySqlConnectionFactory connectionFactory) : IAccoun
         }
 
         return MapAccount(reader);
+    }
+
+    public async Task<List<AccountTypeModel>> GetAccountTypesAsync(CancellationToken cancellationToken = default)
+    {
+        var types = new List<AccountTypeModel>();
+
+        await using var connection = _connectionFactory.CreateConnection();
+        await connection.OpenAsync(cancellationToken);
+
+        const string sql = @"SELECT acc_type_id, type_name, description FROM account_type ORDER BY acc_type_id;";
+
+        await using var command = new MySqlCommand(sql, connection);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            types.Add(new AccountTypeModel
+            {
+                AccTypeId = reader.GetInt32("acc_type_id"),
+                TypeName = reader.IsDBNull(reader.GetOrdinal("type_name")) ? string.Empty : reader.GetString("type_name"),
+                Description = reader.IsDBNull(reader.GetOrdinal("description")) ? null : reader.GetString("description")
+            });
+        }
+
+        return types;
     }
 
     private static AccountModel MapAccount(MySqlDataReader reader)

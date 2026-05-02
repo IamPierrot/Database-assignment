@@ -13,6 +13,7 @@ public interface IGroupService
     Task<bool> JoinGroupAsync(int userId, int groupId, CancellationToken cancellationToken = default);
     Task<bool> LeaveGroupAsync(int userId, int groupId, CancellationToken cancellationToken = default);
     Task<List<GroupMemberModel>> GetMembersAsync(int userId, int groupId, CancellationToken cancellationToken = default);
+    Task<bool> AddMemberAsync(int userId, int groupId, string username, CancellationToken cancellationToken = default);
 }
 
 public class GroupService(IMySqlConnectionFactory connectionFactory) : IGroupService
@@ -260,5 +261,77 @@ public class GroupService(IMySqlConnectionFactory connectionFactory) : IGroupSer
         }
 
         return members;
+    }
+
+    public async Task<bool> AddMemberAsync(int userId, int groupId, string username, CancellationToken cancellationToken = default)
+    {
+        await using var connection = _connectionFactory.CreateConnection();
+        await connection.OpenAsync(cancellationToken);
+
+        const string canManageSql = @"
+            SELECT 1
+            FROM user_group
+            WHERE user_id = @user_id
+              AND group_id = @group_id
+            LIMIT 1;";
+
+        await using (var canManageCommand = new MySqlCommand(canManageSql, connection))
+        {
+            canManageCommand.Parameters.AddWithValue("@user_id", userId);
+            canManageCommand.Parameters.AddWithValue("@group_id", groupId);
+            var canManage = await canManageCommand.ExecuteScalarAsync(cancellationToken);
+            if (canManage is null)
+            {
+                return false;
+            }
+        }
+
+        const string lookupSql = @"
+            SELECT user_id
+            FROM `user`
+            WHERE LOWER(username) = LOWER(@username)
+            LIMIT 1;";
+
+        int targetUserId;
+        await using (var lookupCommand = new MySqlCommand(lookupSql, connection))
+        {
+            lookupCommand.Parameters.AddWithValue("@username", username.Trim());
+            var lookupResult = await lookupCommand.ExecuteScalarAsync(cancellationToken);
+            if (lookupResult is null || lookupResult is DBNull)
+            {
+                return false;
+            }
+
+            targetUserId = Convert.ToInt32(lookupResult);
+        }
+
+        const string existsSql = @"
+            SELECT 1
+            FROM user_group
+            WHERE user_id = @target_user_id
+              AND group_id = @group_id
+            LIMIT 1;";
+
+        await using (var existsCommand = new MySqlCommand(existsSql, connection))
+        {
+            existsCommand.Parameters.AddWithValue("@target_user_id", targetUserId);
+            existsCommand.Parameters.AddWithValue("@group_id", groupId);
+            var exists = await existsCommand.ExecuteScalarAsync(cancellationToken);
+            if (exists is not null)
+            {
+                return true;
+            }
+        }
+
+        const string insertSql = @"
+            INSERT INTO user_group (user_id, group_id)
+            VALUES (@target_user_id, @group_id);";
+
+        await using var insertCommand = new MySqlCommand(insertSql, connection);
+        insertCommand.Parameters.AddWithValue("@target_user_id", targetUserId);
+        insertCommand.Parameters.AddWithValue("@group_id", groupId);
+
+        var affectedRows = await insertCommand.ExecuteNonQueryAsync(cancellationToken);
+        return affectedRows > 0;
     }
 }

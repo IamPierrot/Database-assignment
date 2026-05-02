@@ -55,6 +55,7 @@
                 <select id="accTypeId" class="input-field" required>
                     <!-- Sẽ được load động từ API -->
                 </select>
+                <!-- descriptions are shown inside option labels now -->
             </div>
 
             <button type="submit" class="btn-primary">Create Account</button>
@@ -111,9 +112,19 @@
 
     function renderTypeDropdown() {
         const select = document.getElementById('accTypeId');
-        select.innerHTML = accountTypes.map(t => 
-            `<option value="${t.accTypeId}">${t.typeName}</option>`
-        ).join('');
+        function escHtml(s){
+            return String(s ?? '').replace(/[&<>"']/g, function(c){
+                return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"})[c];
+            });
+        }
+
+        select.innerHTML = accountTypes.map(t => {
+            const id = t.accTypeId ?? t.accTypeID ?? t.acc_type_id ?? t.AccTypeId ?? t.accid ?? t.id ?? '';
+            const name = t.typeName ?? t.type_name ?? t.type ?? t.TypeName ?? t.name ?? '';
+            const desc = t.description ?? t.Description ?? t.acc_type_description ?? t.desc ?? '';
+            const label = desc ? `${name} — ${desc}` : name;
+            return `<option value="${escHtml(id)}">${escHtml(label)}</option>`;
+        }).join('');
     }
 
     function switchTab(tab) {

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <meta charset="utf-8" />
     <title>@ViewData["Title"] - MoneyMate</title>
@@ -7,7 +8,15 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     <link rel="stylesheet" href="~/css/mobile-frame.css" />
+    <link rel="stylesheet" href="~/css/animations.css" />
+    <link rel="stylesheet" href="~/css/ux-components.css" />
+    <style>
+        * {
+        font-family: 'Courier New', Courier, monospace;
+        }
+    </style>
 </head>
+
 <body>
     @{
         string currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
@@ -18,47 +27,48 @@
             <div class="phone-content">
                 <header class="header">
                     <div class="logo-section">
-                        <img src="https://ui-avatars.com/api/?name=MM&background=2e7d32&color=fff" width="30" style="border-radius: 8px;">
+                        <img src="https://ui-avatars.com/api/?name=MM&background=2e7d32&color=fff" width="30"
+                             style="border-radius: 8px;">
                         <span class="logo-text">MoneyMate</span>
                     </div>
                     <i class="fa-regular fa-bell notification-icon"></i>
                 </header>
 
-                @RenderBody() 
+                @RenderBody()
                 <nav class="bottom-nav">
 
                     <a asp-controller="App" asp-action="Index"
-                    class="nav-item @(currentAction == "Index" ? "active" : "")">
+                           class="nav-item @(currentAction == "Index" ? "active" : "")">
                         <i class="fa-solid fa-house"></i>
                         <span>Home</span>
                     </a>
 
                     <a asp-controller="App" asp-action="Activity"
-                    class="nav-item @(currentAction == "Activity" ? "active" : "")">
+                           class="nav-item @(currentAction == "Activity" ? "active" : "")">
                         <i class="fa-solid fa-receipt"></i>
                         <span>Activity</span>
                     </a>
 
                     <a asp-controller="App" asp-action="Category"
-                    class="nav-item @(currentAction == "Category" ? "active" : "")">
+                           class="nav-item @(currentAction == "Category" ? "active" : "")">
                         <i class="fa-solid fa-layer-group"></i>
                         <span>Category</span>
                     </a>
 
                     <a asp-controller="App" asp-action="Group"
-                    class="nav-item @(currentAction == "Group" ? "active" : "")">
+                           class="nav-item @(currentAction == "Group" ? "active" : "")">
                         <i class="fa-solid fa-users"></i>
                         <span>Group</span>
                     </a>
 
                     <a asp-controller="App" asp-action="Budget"
-                    class="nav-item @(currentAction == "Budget" ? "active" : "")">
+                           class="nav-item @(currentAction == "Budget" ? "active" : "")">
                         <i class="fa-solid fa-chart-pie"></i>
                         <span>Budget</span>
                     </a>
 
                     <a asp-controller="App" asp-action="Profile"
-                    class="nav-item @(currentAction == "Profile" ? "active" : "")">
+                           class="nav-item @(currentAction == "Profile" ? "active" : "")">
                         <i class="fa-solid fa-user"></i>
                         <span>Profile</span>
                     </a>
@@ -68,40 +78,42 @@
         </div>
     </div>
 </body>
-    <script src="~/js/api-client.js"></script>
-    <script>
-        (async function () {
-            const currentAction = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewContext.RouteData.Values["action"]?.ToString() ?? ""));
-            const authPages = ["Login", "Register"];
-            const token = localStorage.getItem('jwt_token');
+<script src="~/js/api-client.js"></script>
+<script src="~/js/ux-enhancements.js"></script>
+<script>
+    (async function () {
+    const currentAction = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewContext.RouteData.Values["action"]?.ToString() ?? ""));
+    const authPages = ["Login", "Register"];
+    const token = localStorage.getItem('jwt_token');
 
-            if (authPages.includes(currentAction)) {
-                if (token) {
-                    window.location.replace('/App/Index');
-                }
-                return;
-            }
+    if (authPages.includes(currentAction)) {
+    if (token) {
+    window.location.replace('/App/Index');
+    }
+    return;
+    }
 
-            if (!token) {
-                window.location.replace('/App/Login');
-                return;
-            }
+    if (!token) {
+    window.location.replace('/App/Login');
+    return;
+    }
 
-            try {
-                const response = await fetch('http://localhost:5133/auth/me', {
-                    headers: {
-                        'Accept': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                    }
-                });
+    try {
+    const response = await fetch('http://localhost:5133/auth/me', {
+    headers: {
+    'Accept': 'application/json',
+    'Authorization': `Bearer ${token}`
+    }
+    });
 
-                if (response.status === 401) {
-                    localStorage.clear();
-                    window.location.replace('/App/Login');
-                }
-            } catch {
-                window.location.replace('/App/Login');
-            }
-        })();
-    </script>
+    if (response.status === 401) {
+    localStorage.clear();
+    window.location.replace('/App/Login');
+    }
+    } catch {
+    window.location.replace('/App/Login');
+    }
+    })();
+</script>
+
 </html>

@@ -10,9 +10,10 @@ namespace server.Controller.Group;
 [ApiController]
 [Authorize]
 [Route("groups")]
-public class GroupController(IGroupService groupService, ILogger<GroupController> logger) : ControllerBase
+public class GroupController(IGroupService groupService, ISpendingService spendingService, ILogger<GroupController> logger) : ControllerBase
 {
     private readonly IGroupService _groupService = groupService;
+    private readonly ISpendingService _spendingService = spendingService;
     private readonly ILogger<GroupController> _logger = logger;
 
     [HttpGet]
@@ -146,6 +147,55 @@ public class GroupController(IGroupService groupService, ILogger<GroupController
         }
 
         return Ok(await _groupService.GetMembersAsync(userId.Value, id, HttpContext.RequestAborted));
+    }
+
+    [HttpPost("{id:int}/members")]
+    public async Task<ActionResult> AddMember(int id, [FromBody] AddGroupMemberRequest request)
+    {
+        var userId = GetCurrentUserId();
+        if (userId is null)
+        {
+            return Unauthorized(new { message = "Invalid token." });
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Username))
+        {
+            return BadRequest(new { message = "username is required." });
+        }
+
+        try
+        {
+            var added = await _groupService.AddMemberAsync(userId.Value, id, request.Username, HttpContext.RequestAborted);
+            return added ? NoContent() : NotFound(new { message = "User or group not found" });
+        }
+        catch (MySqlException ex)
+        {
+            return HandleDbException(ex);
+        }
+    }
+
+    [HttpGet("{id:int}/expenses")]
+    public async Task<ActionResult<IEnumerable<GroupExpenseItemModel>>> GetExpenses(int id)
+    {
+        var userId = GetCurrentUserId();
+        if (userId is null)
+        {
+            return Unauthorized(new { message = "Invalid token." });
+        }
+
+        return Ok(await _spendingService.GetGroupExpensesAsync(userId.Value, id, HttpContext.RequestAborted));
+    }
+
+    [HttpGet("{id:int}/debts")]
+    public async Task<ActionResult<IEnumerable<GroupDebtItemModel>>> GetDebts(int id)
+    {
+        var userId = GetCurrentUserId();
+        if (userId is null)
+        {
+            return Unauthorized(new { message = "Invalid token." });
+        }
+
+        return Ok(await _spendingService.GetGroupDebtsAsync(userId.Value, id, HttpContext.RequestAborted));
     }
 
     private int? GetCurrentUserId()

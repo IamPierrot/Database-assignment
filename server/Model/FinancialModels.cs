@@ -89,6 +89,46 @@ public class GroupMemberModel
     public string Email { get; set; } = string.Empty;
 }
 
+public class UserLookupModel
+{
+    public int UserId { get; set; }
+    public string Username { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+}
+
+public class AddGroupMemberRequest
+{
+    public string Username { get; set; } = string.Empty;
+}
+
+public class GroupExpenseItemModel
+{
+    public int ExpenseId { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string? Note { get; set; }
+    public DateTime Date { get; set; }
+    public decimal TotalAmount { get; set; }
+    public int GroupId { get; set; }
+    public int PayerId { get; set; }
+    public string PayerName { get; set; } = string.Empty;
+    public int SplitCount { get; set; }
+}
+
+public class GroupDebtItemModel
+{
+    public int DebtId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public decimal PaidAmount { get; set; }
+    public decimal RemainingAmount { get; set; }
+    public int ExpenseId { get; set; }
+    public string ExpenseTitle { get; set; } = string.Empty;
+    public int CreditorId { get; set; }
+    public string CreditorName { get; set; } = string.Empty;
+    public int DebtorId { get; set; }
+    public string DebtorName { get; set; } = string.Empty;
+}
+
 public class CategoryModel
 {
     public int CategoryId { get; set; }
@@ -137,6 +177,13 @@ public class CategoryTypeModel
     public string TypeName { get; set; } = string.Empty;
     public string? Description { get; set; }
     public int CategoryId { get; set; }
+}
+
+public class AccountTypeModel
+{
+    public int AccTypeId { get; set; }
+    public string TypeName { get; set; } = string.Empty;
+    public string? Description { get; set; }
 }
 
 public class CreateCategoryTypeRequest
@@ -274,4 +321,12 @@ public class DebtSummaryReportItem
     public decimal TotalOriginalAmount { get; set; }
     public decimal TotalPaidAmount { get; set; }
     public decimal TotalRemainingAmount { get; set; }
+}
+
+public class SpendingByCategoryItem
+{
+    public int CategoryId { get; set; }
+    public string CategoryName { get; set; } = string.Empty;
+    public decimal TotalSpent { get; set; }
+    public int TransactionCount { get; set; }
 }

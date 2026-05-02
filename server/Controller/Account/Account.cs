@@ -27,6 +27,20 @@ public class AccountController(IAccountService accountService, ILogger<AccountCo
         return Ok(await _accountService.GetAllAccountsAsync(userId.Value, HttpContext.RequestAborted));
     }
 
+    [HttpGet("types")]
+    public async Task<ActionResult<IEnumerable<AccountTypeModel>>> GetAccountTypes()
+    {
+        try
+        {
+            var types = await _accountService.GetAccountTypesAsync(HttpContext.RequestAborted);
+            return Ok(types);
+        }
+        catch (MySqlException ex)
+        {
+            return HandleDbException(ex);
+        }
+    }
+
     [HttpGet("{id:int}")]
     public async Task<ActionResult<AccountModel>> GetAccountById(int id)
     {

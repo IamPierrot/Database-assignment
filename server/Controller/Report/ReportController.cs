@@ -103,6 +103,43 @@ public class ReportController(IReportService reportService, ILogger<ReportContro
         }
     }
 
+    [HttpGet("spending-by-category")]
+    public async Task<ActionResult<IEnumerable<SpendingByCategoryItem>>> GetSpendingByCategory(
+        [FromQuery] DateTime fromDate,
+        [FromQuery] DateTime toDate)
+    {
+        var userId = GetCurrentUserId();
+        if (userId is null)
+        {
+            return Unauthorized(new { message = "Invalid token." });
+        }
+
+        if (fromDate == default || toDate == default)
+        {
+            return BadRequest(new { message = "fromDate and toDate are required (yyyy-MM-dd)." });
+        }
+
+        if (fromDate.Date > toDate.Date)
+        {
+            return BadRequest(new { message = "fromDate must be before or equal to toDate." });
+        }
+
+        try
+        {
+            var data = await _reportService.GetSpendingByCategoryAsync(
+                userId.Value,
+                fromDate,
+                toDate,
+                HttpContext.RequestAborted);
+
+            return Ok(data);
+        }
+        catch (MySqlException ex)
+        {
+            return HandleDbException(ex);
+        }
+    }
+
     private int? GetCurrentUserId()
     {
         var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");

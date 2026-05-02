@@ -7,7 +7,265 @@
 }
 
 <style>
-/* --- CSS PROFILE --- */ .profile-container { padding: 20px; padding-bottom: 100px; background-color: #f8fafc; min-height: 100vh; } .profile-card { background: white; border-radius: 24px; padding: 24px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 24px; cursor: pointer; } .avatar-wrapper { position: relative; width: 100px; height: 100px; margin: 0 auto 15px; border-radius: 50%; border: 3px solid #1b5e20; padding: 3px; } .avatar-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #eee; } .edit-btn { position: absolute; bottom: 0; right: 0; background: #1b5e20; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; border: 2px solid white; } .user-name { font-size: 20px; font-weight: 800; color: #102a43; margin-bottom: 5px; } .user-info { font-size: 14px; color: #627d98; margin: 2px 0; } .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; margin-top: 10px; } .section-title { font-size: 16px; font-weight: 800; color: #102a43; } .add-btn { font-size: 14px; color: #1b5e20; font-weight: 700; text-decoration: none; } .list-container { margin-bottom: 24px; } .item-card { background: white; border-radius: 18px; padding: 15px; display: flex; align-items: center; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); } .icon-box { width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-right: 15px; } .item-content { flex: 1; } .item-title { font-size: 14px; font-weight: 700; color: #102a43; } .item-sub { font-size: 12px; color: #829ab1; } .item-value { font-size: 15px; font-weight: 800; color: #102a43; } .settings-group { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.03); } .setting-item { display: flex; align-items: center; padding: 16px 20px; cursor: pointer; border-bottom: 1px solid #f0f4f8; transition: background 0.2s; } .setting-item:last-child { border-bottom: none; } .setting-item:active { background-color: #f8fafc; } .setting-icon { width: 35px; font-size: 18px; color: #486581; } .setting-text { flex: 1; font-size: 14px; font-weight: 600; color: #334e68; } .chevron { font-size: 12px; color: #bcccdc; } /* --- MODAL STYLE --- */ .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(16, 42, 67, 0.6); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 2000; } .modal-content { background: white; width: 400px; padding: 24px; border-radius: 24px; animation: modalFadeIn 0.3s ease; } .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; } .modal-header h3 { font-size: 18px; font-weight: 800; color: #102a43; margin: 0; } .close-modal { font-size: 24px; color: #9eb1c1; cursor: pointer; } .modal-input { width: calc(100% - 30px); background: #f0f4f8; border: 2px solid transparent; border-radius: 12px; padding: 12px 15px; font-size: 14px; margin-bottom: 15px; outline: none; } .modal-input:focus { border-color: #1b5e20; background: white; } .btn-save-modal { width: 100%; padding: 14px; background: #1b5e20; color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; } .btn-save-modal:disabled { background: #bcccdc; } @@keyframes modalFadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+    .profile-container {
+        padding: 20px;
+        padding-bottom: 100px;
+        background-color: #f8fafc;
+        min-height: 100vh;
+    }
+
+    .profile-card {
+        background: white;
+        border-radius: 24px;
+        padding: 24px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        margin-bottom: 24px;
+        cursor: pointer;
+    }
+
+    .avatar-wrapper {
+        position: relative;
+        width: 100px;
+        height: 100px;
+        margin: 0 auto 15px;
+        border-radius: 50%;
+        border: 3px solid #1b5e20;
+        padding: 3px;
+    }
+
+    .avatar-img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #eee;
+    }
+
+    .edit-btn {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        background: #1b5e20;
+        color: white;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        border: 2px solid white;
+    }
+
+    .user-name {
+        font-size: 20px;
+        font-weight: 800;
+        color: #102a43;
+        margin-bottom: 5px;
+    }
+
+    .user-info {
+        font-size: 14px;
+        color: #627d98;
+        margin: 2px 0;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        margin-top: 10px;
+    }
+
+    .section-title {
+        font-size: 16px;
+        font-weight: 800;
+        color: #102a43;
+    }
+
+    .add-btn {
+        font-size: 14px;
+        color: #1b5e20;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .list-container {
+        margin-bottom: 24px;
+    }
+
+    .item-card {
+        background: white;
+        border-radius: 18px;
+        padding: 15px;
+        display: flex;
+        align-items: center;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .icon-box {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        margin-right: 15px;
+    }
+
+    .item-content {
+        flex: 1;
+    }
+
+    .item-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #102a43;
+    }
+
+    .item-sub {
+        font-size: 12px;
+        color: #829ab1;
+    }
+
+    .item-value {
+        font-size: 15px;
+        font-weight: 800;
+        color: #102a43;
+    }
+
+    .settings-group {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .setting-item {
+        display: flex;
+        align-items: center;
+        padding: 16px 20px;
+        cursor: pointer;
+        border-bottom: 1px solid #f0f4f8;
+        transition: background 0.2s;
+    }
+
+    .setting-item:last-child {
+        border-bottom: none;
+    }
+
+    .setting-item:active {
+        background-color: #f8fafc;
+    }
+
+    .setting-icon {
+        width: 35px;
+        font-size: 18px;
+        color: #486581;
+    }
+
+    .setting-text {
+        flex: 1;
+        font-size: 14px;
+        font-weight: 600;
+        color: #334e68;
+    }
+
+    .chevron {
+        font-size: 12px;
+        color: #bcccdc;
+    }
+
+    /* --- MODAL STYLE --- */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(16, 42, 67, 0.6);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+    }
+
+    .modal-content {
+        background: white;
+        width: 400px;
+        padding: 24px;
+        border-radius: 24px;
+        animation: modalFadeIn 0.3s ease;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .modal-header h3 {
+        font-size: 18px;
+        font-weight: 800;
+        color: #102a43;
+        margin: 0;
+    }
+
+    .close-modal {
+        font-size: 24px;
+        color: #9eb1c1;
+        cursor: pointer;
+    }
+
+    .modal-input {
+        width: calc(100% - 30px);
+        background: #f0f4f8;
+        border: 2px solid transparent;
+        border-radius: 12px;
+        padding: 12px 15px;
+        font-size: 14px;
+        margin-bottom: 15px;
+        outline: none;
+    }
+
+    .modal-input:focus {
+        border-color: #1b5e20;
+        background: white;
+    }
+
+    .btn-save-modal {
+        width: 100%;
+        padding: 14px;
+        background: #1b5e20;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .btn-save-modal:disabled {
+        background: #bcccdc;
+    }
+
+    @@keyframes modalFadeIn {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
 </style>
 
 <div class="profile-container">
@@ -98,93 +356,93 @@
 </div>
 
 <script>
-let currentUserId = @Model.User.UserId;
+    let currentUserId = @Model.User.UserId;
 
-// ================= UI =================
-function closeModal() {
-    document.getElementById('editModal').style.display = 'none';
-}
+    // ================= UI =================
+    function closeModal() {
+        document.getElementById('editModal').style.display = 'none';
+    }
 
-function openModal(title, bodyHtml, saveFn) {
-    document.getElementById('modalTitle').innerText = title;
-    document.getElementById('modalBody').innerHTML = bodyHtml;
-    document.getElementById('editModal').style.display = 'flex';
+    function openModal(title, bodyHtml, saveFn) {
+        document.getElementById('modalTitle').innerText = title;
+        document.getElementById('modalBody').innerHTML = bodyHtml;
+        document.getElementById('editModal').style.display = 'flex';
 
-    const btn = document.getElementById('btnSaveModal');
-    btn.onclick = async () => {
-        btn.disabled = true;
-        btn.innerHTML = 'Saving...';
-        await saveFn();
-        btn.disabled = false;
-        btn.innerText = 'Save Changes';
-    };
-}
+        const btn = document.getElementById('btnSaveModal');
+        btn.onclick = async () => {
+            btn.disabled = true;
+            btn.innerHTML = 'Saving...';
+            await saveFn();
+            btn.disabled = false;
+            btn.innerText = 'Save Changes';
+        };
+    }
 
-// ================= LOAD =================
-async function loadUserProfile() {
-    const resMe = await apiClient.fetch('/auth/me');
-    if (!resMe.ok) return;
+    // ================= LOAD =================
+    async function loadUserProfile() {
+        const resMe = await apiClient.fetch('/auth/me');
+        if (!resMe.ok) return;
 
-    const user = await resMe.json();
-    currentUserId = user.userId;
+        const user = await resMe.json();
+        currentUserId = user.userId;
 
-    const res = await apiClient.fetch(`/users/${currentUserId}`);
-    if (!res.ok) return;
+        const res = await apiClient.fetch(`/users/${currentUserId}`);
+        if (!res.ok) return;
 
-    const data = await res.json();
-    document.getElementById('displayUsername').innerText = data.username;
-    document.getElementById('displayEmail').innerText = data.email;
-    document.getElementById('displayPhone').innerText = data.userPhone || 'No phone number';
-    document.getElementById('displayAvatar').src = data.avatar || 'https://via.placeholder.com/150';
-}
+        const data = await res.json();
+        document.getElementById('displayUsername').innerText = data.username;
+        document.getElementById('displayEmail').innerText = data.email;
+        document.getElementById('displayPhone').innerText = data.userPhone || 'No phone number';
+        document.getElementById('displayAvatar').src = data.avatar || 'https://via.placeholder.com/150';
+    }
 
-// ================= AVATAR FEATURE =================
-function initAvatarEdit() {
-    // Click vào vùng avatar (bao gồm cả nút camera) để đổi ảnh
-    document.querySelector('.avatar-wrapper').onclick = () => {
-        const currentAvatar = document.getElementById('displayAvatar').src;
+    // ================= AVATAR FEATURE =================
+    function initAvatarEdit() {
+        // Click vào vùng avatar (bao gồm cả nút camera) để đổi ảnh
+        document.querySelector('.avatar-wrapper').onclick = () => {
+            const currentAvatar = document.getElementById('displayAvatar').src;
         
-        const html = `
+            const html = `
             <p style="font-size: 13px; color: #627d98; margin-bottom: 10px;">Dán URL hình ảnh mới vào đây:</p>
             <input type="text" id="newAvatarUrl" class="modal-input" placeholder="https://example.com/image.png" value="${currentAvatar.includes('placeholder') ? '' : currentAvatar}">
         `;
 
-        openModal('Change Avatar', html, async () => {
-            const avatarUrl = document.getElementById('newAvatarUrl').value.trim();
+            openModal('Change Avatar', html, async () => {
+                const avatarUrl = document.getElementById('newAvatarUrl').value.trim();
             
-            if (!avatarUrl) {
-                alert('URL cannot be empty!');
-                return;
-            }
+                if (!avatarUrl) {
+                    alert('URL cannot be empty!');
+                    return;
+                }
 
-            const res = await apiClient.fetch(`/users/${currentUserId}/avatar`, {
-                method: 'PUT',
-                body: JSON.stringify({ avatar: avatarUrl })
+                const res = await apiClient.fetch(`/users/${currentUserId}/avatar`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ avatar: avatarUrl })
+                });
+
+                if (res.ok) {
+                    alert('Avatar updated!');
+                    loadUserProfile(); // Reload để cập nhật ảnh mới lên giao diện
+                    closeModal();
+                } else {
+                    const err = await res.json();
+                    alert(err.message || 'Error updating avatar');
+                }
             });
+        };
+    }
 
-            if (res.ok) {
-                alert('Avatar updated!');
-                loadUserProfile(); // Reload để cập nhật ảnh mới lên giao diện
-                closeModal();
-            } else {
-                const err = await res.json();
-                alert(err.message || 'Error updating avatar');
-            }
-        });
-    };
-}
+    // ================= CONTACT FEATURE =================
+    function initContactEdit() {
+        // Click vào thẻ profile-card để đổi Email và Số điện thoại
+        document.querySelector('.profile-card').onclick = (e) => {
+            // Nếu click trúng avatar thì để initAvatarEdit xử lý, không chạy code dưới đây
+            if (e.target.closest('.avatar-wrapper')) return;
 
-// ================= CONTACT FEATURE =================
-function initContactEdit() {
-    // Click vào thẻ profile-card để đổi Email và Số điện thoại
-    document.querySelector('.profile-card').onclick = (e) => {
-        // Nếu click trúng avatar thì để initAvatarEdit xử lý, không chạy code dưới đây
-        if (e.target.closest('.avatar-wrapper')) return;
+            const currentEmail = document.getElementById('displayEmail').innerText;
+            const currentPhone = document.getElementById('displayPhone').innerText;
 
-        const currentEmail = document.getElementById('displayEmail').innerText;
-        const currentPhone = document.getElementById('displayPhone').innerText;
-
-        const html = `
+            const html = `
             <label style="font-size: 12px; font-weight: 700; color: #102a43;">Email</label>
             <input type="email" id="editEmail" class="modal-input" value="${currentEmail}">
             
@@ -192,128 +450,128 @@ function initContactEdit() {
             <input type="text" id="editPhone" class="modal-input" value="${currentPhone === 'No phone number' ? '' : currentPhone}">
         `;
 
-        openModal('Update Contact', html, async () => {
-            const newEmail = document.getElementById('editEmail').value.trim();
-            const newPhone = document.getElementById('editPhone').value.trim();
+            openModal('Update Contact', html, async () => {
+                const newEmail = document.getElementById('editEmail').value.trim();
+                const newPhone = document.getElementById('editPhone').value.trim();
 
-            if (!newEmail) {
-                alert('Email cannot be empty!');
-                return;
-            }
+                if (!newEmail) {
+                    alert('Email cannot be empty!');
+                    return;
+                }
 
-            const res = await apiClient.fetch(`/users/${currentUserId}/contact`, {
-                method: 'PUT',
-                body: JSON.stringify({ 
-                    email: newEmail, 
-                    userPhone: newPhone 
-                })
+                const res = await apiClient.fetch(`/users/${currentUserId}/contact`, {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                        email: newEmail,
+                        userPhone: newPhone
+                    })
+                });
+
+                if (res.ok) {
+                    alert('Contact information updated!');
+                    loadUserProfile(); // Reload thông tin mới
+                    closeModal();
+                } else {
+                    const err = await res.json();
+                    alert(err.message || 'Error updating contact');
+                }
             });
+        };
+    }
 
-            if (res.ok) {
-                alert('Contact information updated!');
-                loadUserProfile(); // Reload thông tin mới
-                closeModal();
-            } else {
-                const err = await res.json();
-                alert(err.message || 'Error updating contact');
-            }
-        });
-    };
-}
-
-// ================= PASSWORD FEATURE =================
-function initPasswordEdit() {
-    document.getElementById('change-pass-btn').onclick = () => {
-        const html = `
+    // ================= PASSWORD FEATURE =================
+    function initPasswordEdit() {
+        document.getElementById('change-pass-btn').onclick = () => {
+            const html = `
             <input type="password" id="oldPass" class="modal-input" placeholder="Current Password">
             <input type="password" id="newPass" class="modal-input" placeholder="New Password">
             <input type="password" id="confirmPass" class="modal-input" placeholder="Confirm Password">
         `;
 
-        openModal('Change Password', html, async () => {
-            const oldPass = document.getElementById('oldPass').value.trim();
-            const newPass = document.getElementById('newPass').value.trim();
-            const confirmPass = document.getElementById('confirmPass').value.trim();
+            openModal('Change Password', html, async () => {
+                const oldPass = document.getElementById('oldPass').value.trim();
+                const newPass = document.getElementById('newPass').value.trim();
+                const confirmPass = document.getElementById('confirmPass').value.trim();
 
-            if (!oldPass || !newPass || !confirmPass) {
-                alert('All fields cannot be empty!');
-                return;
-            }
+                if (!oldPass || !newPass || !confirmPass) {
+                    alert('All fields cannot be empty!');
+                    return;
+                }
 
-            if (newPass !== confirmPass) {
-                alert('Confirm password does not match!');
-                return;
-            }
+                if (newPass !== confirmPass) {
+                    alert('Confirm password does not match!');
+                    return;
+                }
 
-            const res = await apiClient.fetch(`/users/${currentUserId}/password`, {
-                method: 'PUT',
-                body: JSON.stringify({
-                    oldPassword: oldPass,
-                    newPassword: newPass
-                })
+                const res = await apiClient.fetch(`/users/${currentUserId}/password`, {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                        oldPassword: oldPass,
+                        newPassword: newPass
+                    })
+                });
+
+                if (res.ok) {
+                    alert('Password updated!');
+                    closeModal();
+                } else {
+                    const err = await res.json();
+                    alert(err.message || 'Error');
+                }
             });
+        };
+    }
 
-            if (res.ok) {
-                alert('Password updated!');
-                closeModal();
-            } else {
-                const err = await res.json();
-                alert(err.message || 'Error');
-            }
-        });
-    };
-}
-
-// ================= DELETE USER FEATURE =================
-function initDeleteUser() {
-    const btnDelete = document.getElementById('delete-user-btn');
+    // ================= DELETE USER FEATURE =================
+    function initDeleteUser() {
+        const btnDelete = document.getElementById('delete-user-btn');
     
-    btnDelete.onclick = async () => {
-        // 1. Cảnh báo mức độ cao vì đây là hành động không thể hoàn tác
-        const confirmFirst = confirm("CẢNH BÁO: Bạn có chắc chắn muốn xóa tài khoản này không?");
-        if (!confirmFirst) return;
+        btnDelete.onclick = async () => {
+            // 1. Cảnh báo mức độ cao vì đây là hành động không thể hoàn tác
+            const confirmFirst = confirm("CẢNH BÁO: Bạn có chắc chắn muốn xóa tài khoản này không?");
+            if (!confirmFirst) return;
 
-        const confirmSecond = confirm("Mọi dữ liệu về giao dịch, ngân sách và tài khoản của bạn sẽ bị mất vĩnh viễn. Bạn vẫn muốn tiếp tục chứ?");
-        if (!confirmSecond) return;
+            const confirmSecond = confirm("Mọi dữ liệu về giao dịch, ngân sách và tài khoản của bạn sẽ bị mất vĩnh viễn. Bạn vẫn muốn tiếp tục chứ?");
+            if (!confirmSecond) return;
 
-        // 2. Thực hiện gọi API xóa
-        try {
-            const res = await apiClient.fetch(`/users/${currentUserId}`, {
-                method: 'DELETE'
-            });
+            // 2. Thực hiện gọi API xóa
+            try {
+                const res = await apiClient.fetch(`/users/${currentUserId}`, {
+                    method: 'DELETE'
+                });
 
-            if (res.ok) {
-                alert('Tài khoản của bạn đã được xóa thành công. Tạm biệt!');
+                if (res.ok) {
+                    alert('Tài khoản của bạn đã được xóa thành công. Tạm biệt!');
                 
-                // 3. Xóa sạch dấu vết và đẩy về trang Login
-                localStorage.clear();
-                window.location.href = '/App/Login';
-            } else {
-                const err = await res.json();
-                alert(err.message || 'Không thể xóa tài khoản lúc này. Vui lòng thử lại sau.');
+                    // 3. Xóa sạch dấu vết và đẩy về trang Login
+                    localStorage.clear();
+                    window.location.href = '/App/Login';
+                } else {
+                    const err = await res.json();
+                    alert(err.message || 'Không thể xóa tài khoản lúc này. Vui lòng thử lại sau.');
+                }
+            } catch (err) {
+                console.error("Delete user error:", err);
+                alert('Đã xảy ra lỗi hệ thống khi thực hiện xóa tài khoản.');
             }
-        } catch (err) {
-            console.error("Delete user error:", err);
-            alert('Đã xảy ra lỗi hệ thống khi thực hiện xóa tài khoản.');
-        }
-    };
-}
+        };
+    }
 
-// ================= OTHER =================
-function initLogout() {
-    document.getElementById('logout-btn').onclick = async () => {
-        await apiClient.fetch('/auth/logout', { method: 'POST' });
-        localStorage.clear();
-        window.location.href = '/App/Login';
-    };
-}
+    // ================= OTHER =================
+    function initLogout() {
+        document.getElementById('logout-btn').onclick = async () => {
+            await apiClient.fetch('/auth/logout', { method: 'POST' });
+            localStorage.clear();
+            window.location.href = '/App/Login';
+        };
+    }
 
-// ================= INIT =================
-document.addEventListener('DOMContentLoaded', () => {
-    initAvatarEdit();  
-    initContactEdit(); 
-    initPasswordEdit();
-    initDeleteUser();
-    initLogout();
-});
+    // ================= INIT =================
+    document.addEventListener('DOMContentLoaded', () => {
+        initAvatarEdit();
+        initContactEdit();
+        initPasswordEdit();
+        initDeleteUser();
+        initLogout();
+    });
 </script>

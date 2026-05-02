@@ -6,6 +6,182 @@
 
 <link rel="stylesheet" href="~/css/category.css" />
 
+<style>
+    .cate-card {
+        background: white;
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .cate-card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .cate-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .cate-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1;
+    }
+
+    .icon-box {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+    }
+
+    .cate-info h4 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        color: #102a43;
+    }
+
+    .cate-info p {
+        margin: 4px 0 0 0;
+        font-size: 12px;
+        color: #829ab1;
+    }
+
+    .cate-status {
+        background: #f0f4f8;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #486581;
+    }
+
+    .cate-types {
+        display: none;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid #f0f4f8;
+    }
+
+    .cate-card.active .cate-types {
+        display: block;
+        animation: slideDown 0.3s ease;
+    }
+
+    @@keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .type-item {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .type-info {
+        flex: 1;
+    }
+
+    .type-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: #102a43;
+        margin: 0;
+    }
+
+    .type-desc {
+        font-size: 12px;
+        color: #829ab1;
+        margin: 4px 0 0 0;
+    }
+
+    .type-count {
+        background: #e8f5e9;
+        color: #2e7d32;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .no-types {
+        text-align: center;
+        padding: 12px;
+        color: #829ab1;
+        font-size: 13px;
+    }
+
+    .expand-icon {
+        margin-left: 8px;
+        font-size: 12px;
+        color: #9eb1c1;
+        transition: transform 0.3s ease;
+    }
+
+    .cate-card.active .expand-icon {
+        transform: rotate(180deg);
+    }
+
+    .btn-add-type {
+        display: none;
+    }
+
+    .add-type-form {
+        background: #f8fafc;
+        padding: 12px;
+        border-radius: 12px;
+    }
+
+    .add-type-form .input-group {
+        margin-bottom: 10px;
+    }
+
+    .add-type-form .input-group label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #102a43;
+        margin-bottom: 4px;
+        display: block;
+    }
+
+    .add-type-form .input-group input {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        font-size: 13px;
+        box-sizing: border-box;
+    }
+
+    .add-type-form .input-group input:focus {
+        outline: none;
+        border-color: #2e7d32;
+        background: white;
+    }
+</style>
+
 <div class="mgmt-page">
     <div class="header-box">
         <h2>Categories</h2>
@@ -13,9 +189,8 @@
 
     <!-- TABS ĐIỀU HƯỚNG -->
     <div class="modal-tabs">
-        <button class="tab-btn active" onclick="switchTab('list')">List</button>
-        <button class="tab-btn" onclick="switchTab('add-cate')">+ Category</button>
-        <button class="tab-btn" onclick="switchTab('add-type')">+ Category type</button>
+        <button class="tab-btn active" onclick="switchTab('list', this)">List</button>
+        <button class="tab-btn" onclick="switchTab('add-cate', this)">+ Category</button>
     </div>
 
     <!-- TAB 1: DANH SÁCH & PROGRESS -->
@@ -29,7 +204,7 @@
             {
                 @foreach (var cat in Model.Categories)
                 {
-                    <div class="cate-card" onclick="this.classList.toggle('active')">
+                    <div class="cate-card" onclick="toggleCategoryDetails(this, @cat.CategoryId)">
                         <div class="cate-header">
                             <div class="cate-left">
                                 <div class="icon-box" style="background: #e6f7ff; color: #1890ff;">
@@ -37,13 +212,35 @@
                                 </div>
                                 <div class="cate-info">
                                     <h4>@cat.CategoryName</h4>
-                                    <p>Categories managed</p>
+                                    <p id="type-count-@cat.CategoryId">0 detail types</p>
                                 </div>
                             </div>
-                            <div class="cate-status status-left">
-                                @cat.CategoryId
-                            </div>
+                            <div class="expand-icon"><i class="fa-solid fa-chevron-down"></i></div>
                         </div>
+                        <div class="cate-types" id="types-@cat.CategoryId">
+                            <!-- Types will be loaded here -->
+                        </div>
+                        <button type="button" class="btn-add-type" onclick="toggleAddTypeForm(this, @cat.CategoryId)"
+                                style="display:none; width:100%; margin-top:12px; padding:10px; background:#e8f5e9; color:#2e7d32; border:1px solid #2e7d32; border-radius:8px; font-weight:600; cursor:pointer; transition:0.3s;">
+                            + Add Detail Type
+                        </button>
+                        <form class="add-type-form" id="form-add-type-@cat.CategoryId" style="display:none; margin-top:12px;"
+                              onsubmit="submitTypeForm(event, @cat.CategoryId)">
+                            <div class="input-group">
+                                <label>Type Name</label>
+                                <input type="text" class="type-input-name" placeholder="Ví dụ: Ăn sáng, Cafe..." required>
+                            </div>
+                            <div class="input-group">
+                                <label>Description</label>
+                                <input type="text" class="type-input-desc" placeholder="Nhập mô tả cho loại này...">
+                            </div>
+                            <div style="display:flex; gap:8px;">
+                                <button type="submit" class="btn-save" style="flex:1; padding:10px;">Save Type</button>
+                                <button type="button" class="btn-cancel"
+                                        onclick="toggleAddTypeForm(this.closest('button').previousElementSibling, @cat.CategoryId)"
+                                        style="flex:1; padding:10px; background:#f0f4f8; color:#486581; border:none; border-radius:8px; cursor:pointer; font-weight:600;">Cancel</button>
+                            </div>
+                        </form>
                     </div>
                 }
             }
@@ -93,29 +290,10 @@
             <button type="submit" class="btn-save">Create Category</button>
         </form>
     </div>
-
-    <!-- TAB 3: THÊM TYPE -->
-    <div id="tab-add-type" class="tab-content">
-        <form id="form-new-type">
-            <div class="input-group">
-                <label>Belong to category?</label>
-                <select id="parentCatId" required></select>
-            </div>
-            <div class="input-group">
-                <label>Category type name</label>
-                <input type="text" id="typeName" placeholder="Ví dụ: Ăn sáng, Cafe..." required>
-            </div>
-            <div class="input-group">
-                <label>Detail description</label>
-                <input type="text" id="typeDesc" placeholder="Enter detailed notes for this type">
-            </div>
-            <button type="submit" class="btn-save">Create Category Type</button>
-        </form>
-    </div>
 </div>
 
 <script>
-    let categories = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Categories));
+    let categories = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Categories, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }));
     let categoryTypes = {};
 
     // --- LOAD CATEGORY TYPES ---
@@ -125,6 +303,7 @@
                 const res = await apiClient.fetch(`/categories/${cat.categoryId}/types`);
                 if (res.ok) {
                     categoryTypes[cat.categoryId] = await res.json();
+                    updateCategoryTypeCount(cat.categoryId);
                 }
             } catch (err) {
                 console.error(`Error loading types for category ${cat.categoryId}:`, err);
@@ -134,40 +313,118 @@
         populateSelect();
     }
 
-    function switchTab(tabId) {
+    function updateCategoryTypeCount(catId) {
+        const types = categoryTypes[catId] || [];
+        const countEl = document.getElementById(`type-count-${catId}`);
+        if (countEl) {
+            countEl.textContent = `${types.length} detail type${types.length !== 1 ? 's' : ''}`;
+        }
+    }
+
+    function toggleCategoryDetails(cardEl, catId) {
+        cardEl.classList.toggle('active');
+        const btn = cardEl.querySelector('.btn-add-type');
+        if (btn) {
+            btn.style.display = cardEl.classList.contains('active') ? 'block' : 'none';
+        }
+        if (cardEl.classList.contains('active')) {
+            renderCategoryTypes(catId);
+        }
+    }
+
+    function toggleAddTypeForm(btnEl, catId) {
+        const form = document.getElementById(`form-add-type-${catId}`);
+        if (form) {
+            const isVisible = form.style.display === 'block';
+            form.style.display = isVisible ? 'none' : 'block';
+            if (!isVisible) {
+                form.querySelector('.type-input-name').focus();
+            }
+        }
+    }
+
+    async function submitTypeForm(event, catId) {
+        event.preventDefault();
+        const form = event.target;
+        const typeName = form.querySelector('.type-input-name').value.trim();
+        const description = form.querySelector('.type-input-desc').value.trim();
+
+        if (!typeName) {
+            alert('Type name is required');
+            return;
+        }
+
+        try {
+            const res = await apiClient.fetch(`/categories/${catId}/types`, {
+                method: 'POST',
+                body: JSON.stringify({ typeName, description })
+            });
+
+            if (res.ok) {
+                // Reload types for this category
+                const typeRes = await apiClient.fetch(`/categories/${catId}/types`);
+                if (typeRes.ok) {
+                    categoryTypes[catId] = await typeRes.json();
+                    updateCategoryTypeCount(catId);
+                    renderCategoryTypes(catId);
+                    form.reset();
+                    toggleAddTypeForm(null, catId);
+                }
+            } else {
+                alert('Error creating type');
+            }
+        } catch (err) {
+            console.error('Error submitting type:', err);
+            alert('Error creating type');
+        }
+    }
+
+    function renderCategoryTypes(catId) {
+        const types = categoryTypes[catId] || [];
+        const container = document.getElementById(`types-${catId}`);
+        
+        if (!types || types.length === 0) {
+            container.innerHTML = '<div class="no-types">No detail types yet. Create one in the "+ Category type" tab.</div>';
+            return;
+        }
+
+        container.innerHTML = types.map(t => {
+            const name = t.typeName ?? t.type_name ?? t.TypeName ?? '';
+            const desc = t.description ?? t.Description ?? '';
+            return `
+                <div class="type-item">
+                    <div class="type-info">
+                        <p class="type-name">${name}</p>
+                        ${desc ? `<p class="type-desc">${desc}</p>` : ''}
+                    </div>
+                    <div class="type-count">${t.cateTypeId ?? t.cateTypeID ?? t.id ?? ''}</div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function switchTab(tabId, btn) {
         document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.getElementById(`tab-${tabId}`).classList.add('active');
-        event.target.classList.add('active');
+        if (btn) btn.classList.add('active');
     }
 
     function populateSelect() {
-        const select = document.getElementById('parentCatId');
-        select.innerHTML = categories.map(c => `<option value="${c.categoryId}">${c.categoryName}</option>`).join('');
+        // No longer needed - types are now created inline
     }
 
     // --- FORM SUBMISSION ---
     document.getElementById('form-new-category').onsubmit = async (e) => {
         e.preventDefault();
         const iconInput = document.querySelector('input[name="catIcon"]:checked');
-        const payload = { 
-            categoryName: document.getElementById('catName').value, 
+        const payload = {
+            categoryName: document.getElementById('catName').value,
             icon: iconInput ? iconInput.value : 'fa-solid fa-money-bill-wave',
-            budgetId: document.getElementById('catBudget').value ? parseInt(document.getElementById('catBudget').value) : null 
+            budgetId: document.getElementById('catBudget').value ? parseInt(document.getElementById('catBudget').value) : null
         };
         const res = await apiClient.fetch('/categories', { method: 'POST', body: JSON.stringify(payload) });
-        if (res.ok) { 
-            alert("Created!");
-            window.location.href = '/App/Category';
-        }
-    };
-
-    document.getElementById('form-new-type').onsubmit = async (e) => {
-        e.preventDefault();
-        const catId = document.getElementById('parentCatId').value;
-        const payload = { typeName: document.getElementById('typeName').value, description: document.getElementById('typeDesc').value };
-        const res = await apiClient.fetch(`/categories/${catId}/types`, { method: 'POST', body: JSON.stringify(payload) });
-        if (res.ok) { 
+        if (res.ok) {
             alert("Created!");
             window.location.href = '/App/Category';
         }

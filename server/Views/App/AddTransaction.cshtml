@@ -77,7 +77,7 @@
 </div>
 
 <script>
-    let categories = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Categories));
+    let categories = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Categories, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }));
     let typesMap = {};
 
     // --- LOAD CATEGORY TYPES ON PAGE INIT ---
@@ -108,9 +108,11 @@
         if (types.length === 0) {
             typeSelect.innerHTML = '<option value="">-- No detail types found --</option>';
         } else {
-            typeSelect.innerHTML = types.map(t => 
-                `<option value="${t.cateTypeId}">${t.typeName}</option>`
-            ).join('');
+            typeSelect.innerHTML = types.map(t => {
+                const id = t.cateTypeId ?? t.cateTypeID ?? t.cate_type_id ?? t.CateTypeId ?? t.id ?? '';
+                const name = t.typeName ?? t.type_name ?? t.type ?? t.TypeName ?? t.name ?? '';
+                return `<option value="${id}">${name}</option>`;
+            }).join('');
         }
     }
 
