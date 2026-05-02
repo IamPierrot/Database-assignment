@@ -20,8 +20,15 @@ const apiClient = {
         if (response.status === 401) {
             fetch("/auth/logout", { method: "POST" }).catch(() => {});
             localStorage.clear();
-            window.location.href = "/App/Login";
-            return;
+            // Prevent redirect loop by checking if already on login page
+            if (
+                window.location.pathname !== "/App/Login" &&
+                window.location.pathname !== "/App/Register" &&
+                window.location.pathname !== "/"
+            ) {
+                window.location.href = "/App/Login";
+            }
+            return null;
         }
         return response;
     },

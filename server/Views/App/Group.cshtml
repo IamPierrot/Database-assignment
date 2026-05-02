@@ -81,8 +81,7 @@
         animation: slideDown 0.3s ease;
     }
 
-    @@keyframes
-    slideDown {
+    @@keyframes slideDown {
         from {
             opacity: 0;
             transform: translateY(-10px);
@@ -488,14 +487,15 @@
         {
             @foreach (var group in Model.Groups)
             {
-                <div class="group-card" onclick="toggleGroupDetails(this, @group.GroupId)">
-                    <div class="group-header">
+                <div class="group-card">
+                    <div class="group-header"
+                         onclick="event.stopPropagation(); toggleGroupDetails(this.closest('.group-card'), @group.GroupId)">
                         <div class="group-left">
                             <div class="group-icon-box"><i class="fa-solid fa-users"></i></div>
                             <div class="group-info">
                                 <h4>@group.GroupName</h4>
                                 <p id="member-count-@group.GroupId">@(Model.MemberCounts.TryGetValue(group.GroupId, out var
-                                                                count) ? count : 0) members</p>
+                                                                                                                                                                            count) ? count : 0) members</p>
                                 </div>
                             </div>
                             <div class="expand-icon"><i class="fa-solid fa-chevron-down"></i></div>
@@ -506,20 +506,23 @@
                             <!-- Tabs -->
                             <div class="group-modal-tabs">
                                 <button class="group-tab-btn active"
-                                        onclick="switchGroupTab('@group.GroupId', 'members', this)">Members</button>
+                                        onclick="event.stopPropagation(); switchGroupTab('@group.GroupId', 'members', this)">Members</button>
                                 <button class="group-tab-btn"
-                                        onclick="switchGroupTab('@group.GroupId', 'expenses', this)">Expenses</button>
+                                        onclick="event.stopPropagation(); switchGroupTab('@group.GroupId', 'expenses', this)">Expenses</button>
                                 <button class="group-tab-btn"
-                                        onclick="switchGroupTab('@group.GroupId', 'debts', this)">Debts</button>
+                                        onclick="event.stopPropagation(); switchGroupTab('@group.GroupId', 'debts', this)">Debts</button>
+                                <button class="group-tab-btn"
+                                        onclick="event.stopPropagation(); switchGroupTab('@group.GroupId', 'report', this)">Report</button>
                             </div>
 
                             <!-- Members Tab -->
                             <div class="group-tab-content active" id="tab-members-@group.GroupId">
                                 <div id="member-list-@group.GroupId" class="transaction-list"></div>
-                                <button type="button" class="group-action-btn" onclick="toggleAddMemberForm(this, @group.GroupId)">+
+                                <button type="button" class="group-action-btn"
+                                        onclick="event.stopPropagation(); toggleAddMemberForm(this, @group.GroupId)">+
                                     Add Member</button>
-                                    <form class="group-form" id="form-add-member-@group.GroupId"
-                                          onsubmit="submitAddMember(event, @group.GroupId)">
+                                    <form class="group-form" id="form-add-member-@group.GroupId" style="display: none"
+                                          onclick="event.stopPropagation()" onsubmit="submitAddMember(event, @group.GroupId)">
                                         <div class="input-group">
                                             <label>Username</label>
                                             <input type="text" class="member-input-name" placeholder="Search username..." required
@@ -529,7 +532,7 @@
                                         <div class="form-button-group">
                                             <button type="submit" class="btn-save">Add</button>
                                             <button type="button" class="btn-cancel"
-                                                    onclick="toggleAddMemberForm(this.closest('.group-form').previousElementSibling, @group.GroupId)">Cancel</button>
+                                                    onclick="event.stopPropagation(); toggleAddMemberForm(this.closest('.group-form').previousElementSibling, @group.GroupId)">Cancel</button>
                                         </div>
                                     </form>
                                 </div>
@@ -538,449 +541,516 @@
                                 <div class="group-tab-content" id="tab-expenses-@group.GroupId">
                                     <div id="expense-list-@group.GroupId" class="transaction-list"></div>
                                     <button type="button" class="group-action-btn"
-                                            onclick="toggleAddExpenseForm(this, @group.GroupId)">+ Add Expense</button>
-                                    <form class="group-form" id="form-add-expense-@group.GroupId"
-                                          onsubmit="submitAddExpense(event, @group.GroupId)">
-                                        <div class="input-group">
-                                            <label>Title</label>
-                                            <input type="text" class="expense-input-title" placeholder="Expense title" required />
-                                        </div>
-                                        <div class="input-group">
-                                            <label>Amount</label>
-                                            <input type="number" class="expense-input-amount" min="0.01" step="0.01" placeholder="0.00"
-                                                   required />
-                                        </div>
-                                        <div class="input-group">
-                                            <label>Payer</label>
-                                            <select class="expense-input-payer" required></select>
-                                        </div>
-                                        <div class="form-button-group">
-                                            <button type="submit" class="btn-save">Add</button>
-                                            <button type="button" class="btn-cancel"
-                                                    onclick="toggleAddExpenseForm(this.closest('.group-form').previousElementSibling, @group.GroupId)">Cancel</button>
-                                        </div>
-                                    </form>
-                                </div>
-
-                                <!-- Debts Tab -->
-                                <div class="group-tab-content" id="tab-debts-@group.GroupId">
-                                    <div id="debt-list-@group.GroupId" class="transaction-list"></div>
-                                    <button type="button" class="group-action-btn" onclick="toggleAddDebtForm(this, @group.GroupId)">+
-                                        Add Debt</button>
-                                        <form class="group-form" id="form-add-debt-@group.GroupId"
-                                              onsubmit="submitAddDebt(event, @group.GroupId)">
+                                            onclick="event.stopPropagation(); toggleAddExpenseForm(this, @group.GroupId)">+ Add
+                                        Expense</button>
+                                        <form class="group-form" id="form-add-expense-@group.GroupId" style="display: none"
+                                              onclick="event.stopPropagation()" onsubmit="submitAddExpense(event, @group.GroupId)">
                                             <div class="input-group">
-                                                <label>Debt Name</label>
-                                                <input type="text" class="debt-input-name" placeholder="Debt name" required />
-                                            </div>
-                                            <div class="input-group">
-                                                <label>From Expense</label>
-                                                <select class="debt-input-expense" required></select>
-                                            </div>
-                                            <div class="input-group">
-                                                <label>Creditor (Who is owed)</label>
-                                                <select class="debt-input-creditor" required></select>
-                                            </div>
-                                            <div class="input-group">
-                                                <label>Debtor (Who owes)</label>
-                                                <select class="debt-input-debtor" required></select>
+                                                <label>Title</label>
+                                                <input type="text" class="expense-input-title" placeholder="Expense title" required />
                                             </div>
                                             <div class="input-group">
                                                 <label>Amount</label>
-                                                <input type="number" class="debt-input-amount" min="0.01" step="0.01" placeholder="0.00"
+                                                <input type="number" class="expense-input-amount" min="0.01" step="0.01" placeholder="0.00"
                                                        required />
+                                            </div>
+                                            <div class="input-group">
+                                                <label>Payer</label>
+                                                <select class="expense-input-payer" required></select>
                                             </div>
                                             <div class="form-button-group">
                                                 <button type="submit" class="btn-save">Add</button>
                                                 <button type="button" class="btn-cancel"
-                                                        onclick="toggleAddDebtForm(this.closest('.group-form').previousElementSibling, @group.GroupId)">Cancel</button>
+                                                        onclick="event.stopPropagation(); toggleAddExpenseForm(this.closest('.group-form').previousElementSibling, @group.GroupId)">Cancel</button>
                                             </div>
                                         </form>
                                     </div>
-                                </div>
-                            </div>
-                        }
-                    }
-                </div>
-            </div>
-            <script>
-                let groups = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Groups, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }));
-                let groupData = {}; // { groupId: { members, expenses, debts } }
 
-                // --- LOAD ALL GROUP DATA ---
-                async function loadAllGroupsData() {
-                    for (const group of groups) {
-                        groupData[group.groupId] = {
-                            members: [],
-                            expenses: [],
-                            debts: []
-                        };
-                    }
-                }
+                                    <!-- Debts Tab -->
+                                    <div class="group-tab-content" id="tab-debts-@group.GroupId">
+                                        <div id="debt-list-@group.GroupId" class="transaction-list"></div>
+                                        <button type="button" class="group-action-btn"
+                                                onclick="event.stopPropagation(); toggleAddDebtForm(this, @group.GroupId)">+
+                                            Add Debt</button>
+                                            <form class="group-form" id="form-add-debt-@group.GroupId" style="display: none"
+                                                  onclick="event.stopPropagation()" onsubmit="submitAddDebt(event, @group.GroupId)">
+                                                <div class="input-group">
+                                                    <label>Debt Name</label>
+                                                    <input type="text" class="debt-input-name" placeholder="Debt name" required />
+                                                </div>
+                                                <div class="input-group">
+                                                    <label>From Expense</label>
+                                                    <select class="debt-input-expense" required></select>
+                                                </div>
+                                                <div class="input-group">
+                                                    <label>Creditor (Who is owed)</label>
+                                                    <select class="debt-input-creditor" required></select>
+                                                </div>
+                                                <div class="input-group">
+                                                    <label>Debtor (Who owes)</label>
+                                                    <select class="debt-input-debtor" required></select>
+                                                </div>
+                                                <div class="input-group">
+                                                    <label>Amount</label>
+                                                    <input type="number" class="debt-input-amount" min="0.01" step="0.01" placeholder="0.00"
+                                                           required />
+                                                </div>
+                                                <div class="form-button-group">
+                                                    <button type="submit" class="btn-save">Add</button>
+                                                    <button type="button" class="btn-cancel"
+                                                            onclick="event.stopPropagation(); toggleAddDebtForm(this.closest('.group-form').previousElementSibling, @group.GroupId)">Cancel</button>
+                                                </div>
+                                            </form>
+                                        </div>
 
-                // --- LOAD GROUP DETAILS WHEN EXPANDED ---
-                async function loadGroupDetails(groupId) {
-                    if (!groupData[groupId]) {
-                        groupData[groupId] = { members: [], expenses: [], debts: [] };
-                    }
-
-                    try {
-                        const [membersRes, expensesRes, debtsRes] = await Promise.all([
-                            apiClient.fetch(`/groups/${groupId}/members`),
-                            apiClient.fetch(`/groups/${groupId}/expenses`),
-                            apiClient.fetch(`/groups/${groupId}/debts`)
-                        ]);
-
-                        groupData[groupId].members = membersRes && membersRes.ok ? await membersRes.json() : [];
-                        groupData[groupId].expenses = expensesRes && expensesRes.ok ? await expensesRes.json() : [];
-                        groupData[groupId].debts = debtsRes && debtsRes.ok ? await debtsRes.json() : [];
-
-                        renderGroupContent(groupId);
-                    } catch (err) {
-                        console.error(`Error loading group ${groupId}:`, err);
-                    }
-                }
-
-                function toggleGroupDetails(cardEl, groupId) {
-                    cardEl.classList.toggle('active');
-                    if (cardEl.classList.contains('active')) {
-                        loadGroupDetails(groupId);
-                    }
-                }
-
-                function switchGroupTab(groupId, tabName, btn) {
-                    document.querySelectorAll(`#details-${groupId} .group-tab-btn`).forEach(b => b.classList.remove('active'));
-                    document.querySelectorAll(`#details-${groupId} .group-tab-content`).forEach(c => c.classList.remove('active'));
-                    btn.classList.add('active');
-                    document.getElementById(`tab-${tabName}-${groupId}`).classList.add('active');
-                }
-
-                function toggleAddMemberForm(btnEl, groupId) {
-                    const form = document.getElementById(`form-add-member-${groupId}`);
-                    if (form) {
-                        const isVisible = form.style.display === 'block';
-                        form.style.display = isVisible ? 'none' : 'block';
-                        if (!isVisible) {
-                            form.querySelector('.member-input-name').focus();
-                        }
-                    }
-                }
-
-                function toggleAddExpenseForm(btnEl, groupId) {
-                    const form = document.getElementById(`form-add-expense-${groupId}`);
-                    if (form) {
-                        const isVisible = form.style.display === 'block';
-                        form.style.display = isVisible ? 'none' : 'block';
-                    }
-                }
-
-                function toggleAddDebtForm(btnEl, groupId) {
-                    const form = document.getElementById(`form-add-debt-${groupId}`);
-                    if (form) {
-                        const isVisible = form.style.display === 'block';
-                        form.style.display = isVisible ? 'none' : 'block';
-                    }
-                }
-
-                async function searchUsers(query, groupId) {
-                    if (!query || query.trim().length < 2) {
-                        const suggestionsBox = document.getElementById(`member-suggestions-${groupId}`);
-                        suggestionsBox.classList.add('hidden');
-                        return;
-                    }
-
-                    try {
-                        const response = await apiClient.fetch(`/users/search?query=${encodeURIComponent(query.trim())}`);
-                        const users = response && response.ok ? await response.json() : [];
-                        const suggestionsBox = document.getElementById(`member-suggestions-${groupId}`);
-                        suggestionsBox.innerHTML = users.map(user => `
-                            <button type="button" class="autocomplete-item" data-username="${user.username}" onclick="selectUser(event, '${user.username}', ${groupId})">
-                                <strong>${user.username}</strong>
-                                <span>${user.email}</span>
-                            </button>
-                        `).join('') || '<div class="autocomplete-empty">No users found</div>';
-                        suggestionsBox.classList.remove('hidden');
-                    } catch (err) {
-                        console.error('Error searching users:', err);
-                    }
-                }
-
-                function selectUser(event, username, groupId) {
-                    event.preventDefault();
-                    const input = document.querySelector(`#form-add-member-${groupId} .member-input-name`);
-                    input.value = username;
-                    document.getElementById(`member-suggestions-${groupId}`).classList.add('hidden');
-                }
-
-                function renderGroupContent(groupId) {
-                    const data = groupData[groupId];
-                    renderMembers(groupId, data.members);
-                    renderExpenses(groupId, data.expenses);
-                    renderDebts(groupId, data.debts);
-                    updateSelects(groupId);
-                }
-
-                function renderMembers(groupId, members) {
-                    const list = document.getElementById(`member-list-${groupId}`);
-                    if (!members || members.length === 0) {
-                        list.innerHTML = '<div style="text-align: center; padding: 12px; color: #829ab1; font-size: 13px;"><i class="fa-solid fa-user-plus"></i> No members yet</div>';
-                        return;
-                    }
-
-                    list.innerHTML = members.map(m => `
-                        <div class="group-list-item">
-                            <div class="group-list-item-info">
-                                <p class="group-list-item-name">${m.username}</p>
-                                <p class="group-list-item-desc">${m.email}</p>
-                            </div>
-                            <button type="button" style="background: none; border: none; color: #cbd5e0; cursor: pointer; font-size: 14px;" onclick="removeMember(${groupId}, '${m.username}')">
-                                <i class="fa-solid fa-user-minus"></i>
-                            </button>
-                        </div>
-                    `).join('');
-                }
-
-                function renderExpenses(groupId, expenses) {
-                    const list = document.getElementById(`expense-list-${groupId}`);
-                    if (!expenses || expenses.length === 0) {
-                        list.innerHTML = '<div style="text-align: center; padding: 12px; color: #829ab1; font-size: 13px;"><i class="fa-solid fa-receipt"></i> No expenses yet</div>';
-                        return;
-                    }
-
-                    list.innerHTML = expenses.map(e => `
-                        <div class="group-list-item">
-                            <div class="group-list-item-info">
-                                <p class="group-list-item-name">${e.title}</p>
-                                <p class="group-list-item-desc">Paid by ${e.payerName} • ${e.splitCount} splits</p>
-                            </div>
-                            <div style="text-align: right;">
-                                <div style="font-weight: 700; color: #102a43;">${e.totalAmount.toFixed(2)}</div>
-                            </div>
-                        </div>
-                    `).join('');
-                }
-
-                function renderDebts(groupId, debts) {
-                    const list = document.getElementById(`debt-list-${groupId}`);
-                    if (!debts || debts.length === 0) {
-                        list.innerHTML = '<div style="text-align: center; padding: 12px; color: #829ab1; font-size: 13px;"><i class="fa-solid fa-exchange-alt"></i> No debts yet</div>';
-                        return;
-                    }
-
-                    list.innerHTML = debts.map(d => {
-                        const progress = d.amount > 0 ? Math.min((d.paidAmount / d.amount) * 100, 100) : 0;
-                        return `
-                            <div class="group-list-item">
-                                <div class="group-list-item-info">
-                                    <p class="group-list-item-name">${d.name}</p>
-                                    <p class="group-list-item-desc">${d.creditorName} ← ${d.debtorName}</p>
-                                    <div style="margin-top: 6px; height: 4px; background: #f0f4f8; border-radius: 2px; overflow: hidden;">
-                                        <div style="height: 100%; width: ${progress}%; background: #2e7d32;"></div>
+                                        <!-- Report Tab -->
+                                        <div class="group-tab-content" id="tab-report-@group.GroupId">
+                                            <form class="group-form" style="display: block; margin-top: 0;" onclick="event.stopPropagation()">
+                                                <div class="input-group">
+                                                    <label>From Date</label>
+                                                    <input type="date" class="report-input-from" />
+                                                </div>
+                                                <div class="input-group">
+                                                    <label>To Date</label>
+                                                    <input type="date" class="report-input-to" />
+                                                </div>
+                                                <button type="button" class="btn-save full-width" style="margin-top: 8px;"
+                                                        onclick="event.stopPropagation(); loadGroupReport(@group.GroupId)">Generate Report</button>
+                                            </form>
+                                            <div id="report-list-@group.GroupId" class="transaction-list" style="margin-top: 16px;"></div>
+                                        </div>
                                     </div>
                                 </div>
-                                <div style="text-align: right; min-width: 50px;">
-                                    <div style="font-weight: 700; color: #102a43; font-size: 13px;">${d.remainingAmount.toFixed(2)}</div>
-                                </div>
-                            </div>
-                        `;
-                    }).join('');
-                }
+                            }
+                        }
+                    </div>
+                </div>
+                <script>
+                    let groups = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Groups, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }));
+                    let groupData = {}; // { groupId: { members, expenses, debts } }
 
-                function updateSelects(groupId) {
-                    const members = groupData[groupId].members;
-                    const expenses = groupData[groupId].expenses;
+                    // --- LOAD ALL GROUP DATA ---
+                    async function loadAllGroupsData() {
+                        for (const group of groups) {
+                            groupData[group.groupId] = {
+                                members: [],
+                                expenses: [],
+                                debts: []
+                            };
+                        }
+                    }
+
+                    // --- LOAD GROUP DETAILS WHEN EXPANDED ---
+                    async function loadGroupDetails(groupId) {
+                        if (!groupData[groupId]) {
+                            groupData[groupId] = { members: [], expenses: [], debts: [] };
+                        }
+
+                        try {
+                            const [membersRes, expensesRes, debtsRes] = await Promise.all([
+                                apiClient.fetch(`/groups/${groupId}/members`),
+                                apiClient.fetch(`/groups/${groupId}/expenses`),
+                                apiClient.fetch(`/groups/${groupId}/debts`)
+                            ]);
+
+                            groupData[groupId].members = membersRes && membersRes.ok ? await membersRes.json() : [];
+                            groupData[groupId].expenses = expensesRes && expensesRes.ok ? await expensesRes.json() : [];
+                            groupData[groupId].debts = debtsRes && debtsRes.ok ? await debtsRes.json() : [];
+
+                            renderGroupContent(groupId);
+                        } catch (err) {
+                            console.error(`Error loading group ${groupId}:`, err);
+                        }
+                    }
+
+                    function toggleGroupDetails(cardEl, groupId) {
+                        cardEl.classList.toggle('active');
+                        if (cardEl.classList.contains('active')) {
+                            loadGroupDetails(groupId);
+                        }
+                    }
+
+                    function switchGroupTab(groupId, tabName, btn) {
+                        document.querySelectorAll(`#details-${groupId} .group-tab-btn`).forEach(b => b.classList.remove('active'));
+                        document.querySelectorAll(`#details-${groupId} .group-tab-content`).forEach(c => c.classList.remove('active'));
+                        btn.classList.add('active');
+                        document.getElementById(`tab-${tabName}-${groupId}`).classList.add('active');
+                    }
+
+                    function toggleAddMemberForm(btnEl, groupId) {
+                        const form = document.getElementById(`form-add-member-${groupId}`);
+                        if (form) {
+                            const isVisible = form.style.d  isplay === 'block';
+                            form.style.display = isVisible ? 'none' : 'block';
+                            if (!isVisible) {
+                                form.querySelector('.member-input-name').focus();
+                            }
+                        }
+                    }
+
+                    function toggleAddExpenseForm(btnEl, groupId) {
+                        const form = document.getElementById(`form-add-expense-${groupId}`);
+                        if (form) {
+                            const isVisible = form.style.display === 'block';
+                            form.style.display = isVisible ? 'none' : 'block';
+                        }
+                    }
+
+                    function toggleAddDebtForm(btnEl, groupId) {
+                        const form = document.getElementById(`form-add-debt-${groupId}`);
+                        if (form) {
+                            const isVisible = form.style.display === 'block';
+                            form.style.display = isVisible ? 'none' : 'block';
+                        }
+                    }
+
+                    async function searchUsers(query, groupId) {
+                        if (!query || query.trim().length < 2) {
+                            const suggestionsBox = document.getElementById(`member-suggestions-${groupId}`);
+                            suggestionsBox.classList.add('hidden');
+                            return;
+                        }
+
+                        try {
+                            const response = await apiClient.fetch(`/users/search?query=${encodeURIComponent(query.trim())}`);
+                            const users = response && response.ok ? await response.json() : [];
+                            const suggestionsBox = document.getElementById(`member-suggestions-${groupId}`);
+                            suggestionsBox.innerHTML = users.map(user => `
+                                                                        <button type="button" class="autocomplete-item" data-username="${user.username}" onclick="selectUser(event, '${user.username}', ${groupId})">
+                                                                            <strong>${user.username}</strong>
+                                                                            <span>${user.email}</span>
+                                                                        </button>
+                                                                    `).join('') || '<div class="autocomplete-empty">No users found</div>';
+                            suggestionsBox.classList.remove('hidden');
+                        } catch (err) {
+                            console.error('Error searching users:', err);
+                        }
+                    }
+
+                    function selectUser(event, username, groupId) {
+                        event.preventDefault();
+                        const input = document.querySelector(`#form-add-member-${groupId} .member-input-name`);
+                        input.value = username;
+                        document.getElementById(`member-suggestions-${groupId}`).classList.add('hidden');
+                    }
+
+                    function renderGroupContent(groupId) {
+                        const data = groupData[groupId];
+                        renderMembers(groupId, data.members);
+                        renderExpenses(groupId, data.expenses);
+                        renderDebts(groupId, data.debts);
+                        updateSelects(groupId);
+                    }
+
+                    function renderMembers(groupId, members) {
+                        const list = document.getElementById(`member-list-${groupId}`);
+                        if (!members || members.length === 0) {
+                            list.innerHTML = '<div style="text-align: center; padding: 12px; color: #829ab1; font-size: 13px;"><i class="fa-solid fa-user-plus"></i> No members yet</div>';
+                            return;
+                        }
+
+                        list.innerHTML = members.map(m => `
+                                                                    <div class="group-list-item">
+                                                                        <div class="group-list-item-info">
+                                                                            <p class="group-list-item-name">${m.username}</p>
+                                                                            <p class="group-list-item-desc">${m.email}</p>
+                                                                        </div>
+                                                                        <button type="button" style="background: none; border: none; color: #cbd5e0; cursor: pointer; font-size: 14px;" onclick="removeMember(${groupId}, '${m.username}')">
+                                                                            <i class="fa-solid fa-user-minus"></i>
+                                                                        </button>
+                                                                    </div>
+                                                                `).join('');
+                    }
+
+                    function renderExpenses(groupId, expenses) {
+                        const list = document.getElementById(`expense-list-${groupId}`);
+                        if (!expenses || expenses.length === 0) {
+                            list.innerHTML = '<div style="text-align: center; padding: 12px; color: #829ab1; font-size: 13px;"><i class="fa-solid fa-receipt"></i> No expenses yet</div>';
+                            return;
+                        }
+
+                        list.innerHTML = expenses.map(e => `
+                                                                    <div class="group-list-item">
+                                                                        <div class="group-list-item-info">
+                                                                            <p class="group-list-item-name">${e.title}</p>
+                                                                            <p class="group-list-item-desc">Paid by ${e.payerName} • ${e.splitCount} splits</p>
+                                                                        </div>
+                                                                        <div style="text-align: right;">
+                                                                            <div style="font-weight: 700; color: #102a43;">${e.totalAmount.toFixed(2)}</div>
+                                                                        </div>
+                                                                    </div>
+                                                                `).join('');
+                    }
+
+                    function renderDebts(groupId, debts) {
+                        const list = document.getElementById(`debt-list-${groupId}`);
+                        if (!debts || debts.length === 0) {
+                            list.innerHTML = '<div style="text-align: center; padding: 12px; color: #829ab1; font-size: 13px;"><i class="fa-solid fa-exchange-alt"></i> No debts yet</div>';
+                            return;
+                        }
+
+                        list.innerHTML = debts.map(d => {
+                            const progress = d.amount > 0 ? Math.min((d.paidAmount / d.amount) * 100, 100) : 0;
+                            return `
+                                                                        <div class="group-list-item">
+                                                                            <div class="group-list-item-info">
+                                                                                <p class="group-list-item-name">${d.name}</p>
+                                                                                <p class="group-list-item-desc">${d.creditorName} ← ${d.debtorName}</p>
+                                                                                <div style="margin-top: 6px; height: 4px; background: #f0f4f8; border-radius: 2px; overflow: hidden;">
+                                                                                    <div style="height: 100%; width: ${progress}%; background: #2e7d32;"></div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div style="text-align: right; min-width: 50px;">
+                                                                                <div style="font-weight: 700; color: #102a43; font-size: 13px;">${d.remainingAmount.toFixed(2)}</div>
+                                                                            </div>
+                                                                        </div>
+                                                                    `;
+                        }).join('');
+                    }
+
+                    function updateSelects(groupId) {
+                        const members = groupData[groupId].members;
+                        const expenses = groupData[groupId].expenses;
         
-                    const payerSelect = document.querySelector(`#form-add-expense-${groupId} .expense-input-payer`);
-                    const creditorSelect = document.querySelector(`#form-add-debt-${groupId} .debt-input-creditor`);
-                    const debtorSelect = document.querySelector(`#form-add-debt-${groupId} .debt-input-debtor`);
-                    const expenseSelect = document.querySelector(`#form-add-debt-${groupId} .debt-input-expense`);
+                        const payerSelect = document.querySelector(`#form-add-expense-${groupId} .expense-input-payer`);
+                        const creditorSelect = document.querySelector(`#form-add-debt-${groupId} .debt-input-creditor`);
+                        const debtorSelect = document.querySelector(`#form-add-debt-${groupId} .debt-input-debtor`);
+                        const expenseSelect = document.querySelector(`#form-add-debt-${groupId} .debt-input-expense`);
 
-                    const memberOptions = members.map(m => `<option value="${m.userId}">${m.username}</option>`).join('');
-                    if (payerSelect) payerSelect.innerHTML = memberOptions || '<option value="">No members</option>';
-                    if (creditorSelect) creditorSelect.innerHTML = memberOptions || '<option value="">No members</option>';
-                    if (debtorSelect) debtorSelect.innerHTML = memberOptions || '<option value="">No members</option>';
+                        const memberOptions = members.map(m => `<option value="${m.userId}">${m.username}</option>`).join('');
+                        if (payerSelect) payerSelect.innerHTML = memberOptions || '<option value="">No members</option>';
+                        if (creditorSelect) creditorSelect.innerHTML = memberOptions || '<option value="">No members</option>';
+                        if (debtorSelect) debtorSelect.innerHTML = memberOptions || '<option value="">No members</option>';
 
-                    const expenseOptions = expenses.map(e => `<option value="${e.expenseId}">${e.title} - ${e.totalAmount.toFixed(2)}</option>`).join('');
-                    if (expenseSelect) expenseSelect.innerHTML = expenseOptions || '<option value="">No expenses</option>';
-                }
-
-                async function submitAddMember(event, groupId) {
-                    event.preventDefault();
-                    const username = document.querySelector(`#form-add-member-${groupId} .member-input-name`).value.trim();
-                    if (!username) {
-                        UX.showToast('Enter a username first.', 'warning');
-                        return;
+                        const expenseOptions = expenses.map(e => `<option value="${e.expenseId}">${e.title} - ${e.totalAmount.toFixed(2)}</option>`).join('');
+                        if (expenseSelect) expenseSelect.innerHTML = expenseOptions || '<option value="">No expenses</option>';
                     }
 
-                    const btn = event.target.querySelector('button[type="submit"]');
-                    const loading = UX.showLoadingState(btn);
-                    try {
-                        const response = await apiClient.fetch(`/groups/${groupId}/members`, {
-                            method: 'POST',
-                            body: JSON.stringify({ username })
-                        });
+                    async function loadGroupReport(groupId) {
+                        const form = document.querySelector(`#details-${groupId} .group-tab-content:nth-child(4) form`);
+                        const fromDateInput = form.querySelector('.report-input-from');
+                        const toDateInput = form.querySelector('.report-input-to');
 
-                        if (response && response.ok) {
-                            UX.showToast(`Added ${username}.`, 'success');
-                            await loadGroupDetails(groupId);
-                            event.target.reset();
-                            toggleAddMemberForm(null, groupId);
+                        const fromDate = fromDateInput.value;
+                        const toDate = toDateInput.value;
+
+                        if (!fromDate || !toDate) {
+                            UX.showToast('Please select both dates.', 'warning');
                             return;
                         }
 
-                        const payload = response ? await response.json().catch(() => ({})) : {};
-                        UX.showToast(payload.message || 'Could not add member.', 'error');
-                    } finally {
-                        loading.restore();
-                    }
-                }
-
-                async function submitAddExpense(event, groupId) {
-                    event.preventDefault();
-                    const members = groupData[groupId].members;
-                    if (!members.length) {
-                        UX.showToast('Add members first.', 'warning');
-                        return;
-                    }
-
-                    const form = event.target;
-                    const title = form.querySelector('.expense-input-title').value.trim();
-                    const amount = Number(form.querySelector('.expense-input-amount').value);
-                    const payerId = Number(form.querySelector('.expense-input-payer').value);
-
-                    if (!title || !amount || !payerId) {
-                        UX.showToast('Please fill all fields.', 'warning');
-                        return;
-                    }
-
-                    const splitAmount = Math.round((amount / members.length) * 100) / 100;
-                    const splits = members.map((m, i) => ({
-                        userId: m.userId,
-                        amount: i === members.length - 1
-                            ? Math.round((amount - splitAmount * (members.length - 1)) * 100) / 100
-                            : splitAmount
-                    }));
-
-                    const btn = form.querySelector('button[type="submit"]');
-                    const loading = UX.showLoadingState(btn);
-                    try {
-                        const response = await apiClient.fetch('/expenses', {
-                            method: 'POST',
-                            body: JSON.stringify({
-                                title,
-                                note: '',
-                                date: new Date().toISOString().split('T')[0],
-                                totalAmount: amount,
-                                groupId,
-                                payerId,
-                                splits
-                            })
-                        });
-
-                        if (response && response.ok) {
-                            UX.showToast('Expense added.', 'success');
-                            await loadGroupDetails(groupId);
-                            form.reset();
-                            toggleAddExpenseForm(null, groupId);
+                        if (fromDate > toDate) {
+                            UX.showToast('From date must be before or equal to To date.', 'warning');
                             return;
                         }
 
-                        const payload = response ? await response.json().catch(() => ({})) : {};
-                        UX.showToast(payload.message || 'Could not add expense.', 'error');
-                    } finally {
-                        loading.restore();
-                    }
-                }
-
-                async function submitAddDebt(event, groupId) {
-                    event.preventDefault();
-                    const form = event.target;
-                    const name = form.querySelector('.debt-input-name').value.trim();
-                    const expenseId = Number(form.querySelector('.debt-input-expense').value);
-                    const creditorId = Number(form.querySelector('.debt-input-creditor').value);
-                    const debtorId = Number(form.querySelector('.debt-input-debtor').value);
-                    const amount = Number(form.querySelector('.debt-input-amount').value);
-
-                    if (!name || !expenseId || !creditorId || !debtorId || !amount) {
-                        UX.showToast('Please fill all fields.', 'warning');
-                        return;
+                        try {
+                            const response = await apiClient.fetch(`/reports/expense-splits?groupId=${groupId}&fromDate=${fromDate}&toDate=${toDate}`);
+                            const reportData = response && response.ok ? await response.json() : [];
+                            renderReport(groupId, reportData);
+                        } catch (err) {
+                            console.error('Error loading report:', err);
+                            UX.showToast('Could not load report.', 'error');
+                        }
                     }
 
-                    const btn = form.querySelector('button[type="submit"]');
-                    const loading = UX.showLoadingState(btn);
-                    try {
-                        const response = await apiClient.fetch('/debts', {
-                            method: 'POST',
-                            body: JSON.stringify({ name, expenseId, creditorId, debtorId, amount })
-                        });
-
-                        if (response && response.ok) {
-                            UX.showToast('Debt added.', 'success');
-                            await loadGroupDetails(groupId);
-                            form.reset();
-                            toggleAddDebtForm(null, groupId);
+                    function renderReport(groupId, reportData) {
+                        const list = document.getElementById(`report-list-${groupId}`);
+                        if (!reportData || reportData.length === 0) {
+                            list.innerHTML = '<div style="text-align: center; padding: 12px; color: #829ab1; font-size: 13px;"><i class="fa-solid fa-chart-bar"></i> No data for selected period</div>';
                             return;
                         }
 
-                        const payload = response ? await response.json().catch(() => ({})) : {};
-                        UX.showToast(payload.message || 'Could not add debt.', 'error');
-                    } finally {
-                        loading.restore();
+                        list.innerHTML = reportData.map(item => `
+                                            <div class="group-list-item">
+                                                <div class="group-list-item-info">
+                                                    <p class="group-list-item-name">${item.username}</p>
+                                                    <p class="group-list-item-desc">Paid: ${item.amountPaid.toFixed(2)} • Owed: ${item.amountOwed.toFixed(2)}</p>
+                                                </div>
+                                                <div style="text-align: right; min-width: 60px;">
+                                                    <div style="font-weight: 700; color: ${item.netAmount >= 0 ? '#2e7d32' : '#d32f2f'};">${item.netAmount >= 0 ? '+' : ''}${item.netAmount.toFixed(2)}</div>
+                                                </div>
+                                            </div>
+                                        `).join('');
                     }
-                }
 
-                async function removeMember(groupId, username) {
-                    if (!confirm(`Remove ${username}?`)) return;
-                    // Implement via API if available
-                    UX.showToast('Member removal not yet implemented.', 'info');
-                }
-
-                // --- CREATE GROUP ---
-                const openCreateGroup = document.getElementById('open-create-group');
-                const closeCreateGroup = document.getElementById('close-create-group');
-                const createGroupForm = document.getElementById('create-group-form');
-                const createGroupBox = document.getElementById('create-group-box');
-
-                openCreateGroup.addEventListener('click', () => createGroupBox.classList.toggle('hidden'));
-                closeCreateGroup.addEventListener('click', () => createGroupBox.classList.add('hidden'));
-
-                createGroupForm.addEventListener('submit', async (event) => {
-                    event.preventDefault();
-                    const btn = createGroupForm.querySelector('button[type="submit"]');
-                    const loading = UX.showLoadingState(btn);
-                    try {
-                        const response = await apiClient.fetch('/groups', {
-                            method: 'POST',
-                            body: JSON.stringify({
-                                groupName: document.getElementById('group-name').value.trim(),
-                                description: document.getElementById('group-description').value.trim()
-                            })
-                        });
-
-                        if (response && response.ok) {
-                            UX.showToast('Group created!', 'success');
-                            setTimeout(() => window.location.reload(), 800);
+                    async function submitAddMember(event, groupId) {
+                        event.preventDefault();
+                        const username = document.querySelector(`#form-add-member-${groupId} .member-input-name`).value.trim();
+                        if (!username) {
+                            UX.showToast('Enter a username first.', 'warning');
                             return;
                         }
 
-                        UX.showToast('Could not create group.', 'error');
-                    } finally {
-                        loading.restore();
-                    }
-                });
-
-                // --- MEMBER SEARCH AUTOCOMPLETE ---
-                document.addEventListener('DOMContentLoaded', () => {
-                    loadAllGroupsData();
-        
-                    // Add event listeners for member search
-                    groups.forEach(group => {
-                        const input = document.querySelector(`#form-add-member-${group.groupId} .member-input-name`);
-                        if (input) {
-                            input.addEventListener('input', (e) => {
-                                searchUsers(e.target.value, group.groupId);
+                        const btn = event.target.querySelector('button[type="submit"]');
+                        const loading = UX.showLoadingState(btn);
+                        try {
+                            const response = await apiClient.fetch(`/groups/${groupId}/members`, {
+                                method: 'POST',
+                                body: JSON.stringify({ username })
                             });
+
+                            if (response && response.ok) {
+                                UX.showToast(`Added ${username}.`, 'success');
+                                await loadGroupDetails(groupId);
+                                event.target.reset();
+                                toggleAddMemberForm(null, groupId);
+                                return;
+                            }
+
+                            const payload = response ? await response.json().catch(() => ({})) : {};
+                            UX.showToast(payload.message || 'Could not add member.', 'error');
+                        } finally {
+                            loading.restore();
+                        }
+                    }
+
+                    async function submitAddExpense(event, groupId) {
+                        event.preventDefault();
+                        const members = groupData[groupId].members;
+                        if (!members.length) {
+                            UX.showToast('Add members first.', 'warning');
+                            return;
+                        }
+
+                        const form = event.target;
+                        const title = form.querySelector('.expense-input-title').value.trim();
+                        const amount = Number(form.querySelector('.expense-input-amount').value);
+                        const payerId = Number(form.querySelector('.expense-input-payer').value);
+
+                        if (!title || !amount || !payerId) {
+                            UX.showToast('Please fill all fields.', 'warning');
+                            return;
+                        }
+
+                        const splitAmount = Math.round((amount / members.length) * 100) / 100;
+                        const splits = members.map((m, i) => ({
+                            userId: m.userId,
+                            amount: i === members.length - 1
+                                ? Math.round((amount - splitAmount * (members.length - 1)) * 100) / 100
+                                : splitAmount
+                        }));
+
+                        const btn = form.querySelector('button[type="submit"]');
+                        const loading = UX.showLoadingState(btn);
+                        try {
+                            const response = await apiClient.fetch('/expenses', {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    title,
+                                    note: '',
+                                    date: new Date().toISOString().split('T')[0],
+                                    totalAmount: amount,
+                                    groupId,
+                                    payerId,
+                                    splits
+                                })
+                            });
+
+                            if (response && response.ok) {
+                                UX.showToast('Expense added.', 'success');
+                                await loadGroupDetails(groupId);
+                                form.reset();
+                                toggleAddExpenseForm(null, groupId);
+                                return;
+                            }
+
+                            const payload = response ? await response.json().catch(() => ({})) : {};
+                            UX.showToast(payload.message || 'Could not add expense.', 'error');
+                        } finally {
+                            loading.restore();
+                        }
+                    }
+
+                    async function submitAddDebt(event, groupId) {
+                        event.preventDefault();
+                        const form = event.target;
+                        const name = form.querySelector('.debt-input-name').value.trim();
+                        const expenseId = Number(form.querySelector('.debt-input-expense').value);
+                        const creditorId = Number(form.querySelector('.debt-input-creditor').value);
+                        const debtorId = Number(form.querySelector('.debt-input-debtor').value);
+                        const amount = Number(form.querySelector('.debt-input-amount').value);
+
+                        if (!name || !expenseId || !creditorId || !debtorId || !amount) {
+                            UX.showToast('Please fill all fields.', 'warning');
+                            return;
+                        }
+
+                        const btn = form.querySelector('button[type="submit"]');
+                        const loading = UX.showLoadingState(btn);
+                        try {
+                            const response = await apiClient.fetch('/debts', {
+                                method: 'POST',
+                                body: JSON.stringify({ name, expenseId, creditorId, debtorId, amount })
+                            });
+
+                            if (response && response.ok) {
+                                UX.showToast('Debt added.', 'success');
+                                await loadGroupDetails(groupId);
+                                form.reset();
+                                toggleAddDebtForm(null, groupId);
+                                return;
+                            }
+
+                            const payload = response ? await response.json().catch(() => ({})) : {};
+                            UX.showToast(payload.message || 'Could not add debt.', 'error');
+                        } finally {
+                            loading.restore();
+                        }
+                    }
+
+                    async function removeMember(groupId, username) {
+                        if (!confirm(`Remove ${username}?`)) return;
+                        // Implement via API if available
+                        UX.showToast('Member removal not yet implemented.', 'info');
+                    }
+
+                    // --- CREATE GROUP ---
+                    const openCreateGroup = document.getElementById('open-create-group');
+                    const closeCreateGroup = document.getElementById('close-create-group');
+                    const createGroupForm = document.getElementById('create-group-form');
+                    const createGroupBox = document.getElementById('create-group-box');
+
+                    openCreateGroup.addEventListener('click', () => createGroupBox.classList.toggle('hidden'));
+                    closeCreateGroup.addEventListener('click', () => createGroupBox.classList.add('hidden'));
+
+                    createGroupForm.addEventListener('submit', async (event) => {
+                        event.preventDefault();
+                        const btn = createGroupForm.querySelector('button[type="submit"]');
+                        const loading = UX.showLoadingState(btn);
+                        try {
+                            const response = await apiClient.fetch('/groups', {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    groupName: document.getElementById('group-name').value.trim(),
+                                    description: document.getElementById('group-description').value.trim()
+                                })
+                            });
+
+                            if (response && response.ok) {
+                                UX.showToast('Group created!', 'success');
+                                setTimeout(() => window.location.reload(), 800);
+                                return;
+                            }
+
+                            UX.showToast('Could not create group.', 'error');
+                        } finally {
+                            loading.restore();
                         }
                     });
-                });
-            </script>
+
+                    // --- MEMBER SEARCH AUTOCOMPLETE ---
+                    document.addEventListener('DOMContentLoaded', () => {
+                        loadAllGroupsData();
+        
+                        // Add event listeners for member search
+                        groups.forEach(group => {
+                            const input = document.querySelector(`#form-add-member-${group.groupId} .member-input-name`);
+                            if (input) {
+                                input.addEventListener('input', (e) => {
+                                    searchUsers(e.target.value, group.groupId);
+                                });
+                            }
+                        });
+                    });
+                </script>

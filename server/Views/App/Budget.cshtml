@@ -36,6 +36,14 @@
         <div class="tab-item" data-period="yearly" onclick="changePeriod('yearly')">Yearly</div>
     </div>
 
+    <!-- CATEGORIES DROPDOWN -->
+    <div class="input-group" style="margin-bottom: 20px;">
+        <label>Filter by Category</label>
+        <select id="category-filter" class="input-field" onchange="filterByCategory()">
+            <option value="">All Categories</option>
+        </select>
+    </div>
+
     <div class="budget-list" id="budget-list">
 
     </div>
@@ -51,7 +59,9 @@
 <script>
     let allBudgets = [];
     let allCategories = [];
+    let budgetCategoryMap = {}; // Map budget IDs to categories
     let currentPeriod = 'monthly';
+    let currentCategoryFilter = '';
     let isDragging = false; let startX = 0; let currentItem = null;
 
     async function init() {
@@ -63,13 +73,48 @@
         if (resBudgets.ok && resCategories.ok) {
             allBudgets = await resBudgets.json();
             allCategories = await resCategories.json();
+            
+            // Build budget-category map (categories reference budgets)
+            allCategories.forEach(cat => {
+                if (cat.budgetId) {
+                    if (!budgetCategoryMap[cat.budgetId]) {
+                        budgetCategoryMap[cat.budgetId] = [];
+                    }
+                    budgetCategoryMap[cat.budgetId].push(cat);
+                }
+            });
+            
+            renderCategoryFilter();
             renderBudgets();
         }
     }
 
+    function renderCategoryFilter() {
+        const filterSelect = document.getElementById('category-filter');
+        allCategories.forEach(cat => {
+            const option = document.createElement('option');
+            option.value = cat.categoryId;
+            option.textContent = cat.categoryName;
+            filterSelect.appendChild(option);
+        });
+    }
+
+    function filterByCategory() {
+        currentCategoryFilter = document.getElementById('category-filter').value;
+        renderBudgets();
+    }
+
     function renderBudgets() {
         const container = document.getElementById('budget-list');
-        const filtered = allBudgets.filter(b => b.period === currentPeriod);
+        let filtered = allBudgets.filter(b => b.period === currentPeriod);
+
+        // Apply category filter if selected
+        if (currentCategoryFilter) {
+            filtered = filtered.filter(b => {
+                const budgetCategories = budgetCategoryMap[b.budgetId] || [];
+                return budgetCategories.some(c => String(c.categoryId) === String(currentCategoryFilter));
+            });
+        }
 
         if (filtered.length === 0) {
             container.innerHTML = `<p style="text-align:center; color:#999; margin-top:50px;">Chưa có hạn mức ${currentPeriod} nào.</p>`;
@@ -77,10 +122,11 @@
         }
     
         container.innerHTML = filtered.map(b => {
-            const cat = allCategories.find(c => String(c.budgetId) === String(b.budgetId)) 
-    || { categoryName: 'Uncategorized', icon: 'fa-tags', color: '#627d98' };
-            console.log('Budget categoryId:', b.categoryId, typeof b.categoryId);
-console.log('Category categoryId:', allCategories[0]?.categoryId, typeof allCategories[0]?.categoryId);
+            const budgetCategories = budgetCategoryMap[b.budgetId] || [];
+            const catList = budgetCategories.length > 0 
+                ? budgetCategories.map(c => c.categoryName).join(', ')
+                : 'Uncategorized';
+            const cat = budgetCategories.length > 0 ? budgetCategories[0] : { icon: 'fa-tags', color: '#627d98' };
             return `
             <div class="swipe-item">
                 <div class="swipe-actions">
@@ -99,10 +145,8 @@ console.log('Category categoryId:', allCategories[0]?.categoryId, typeof allCate
                             <i class="fa-solid ${cat.icon || 'fa-wallet'}"></i>
                         </div>
                         <div class="cat-details">
-                            <h4>${cat.categoryName}</h4>
-                            <span>Amount ${b.period}</span>
-                            <br>
-                            <span>BudgetId ${b.budgetId}</span>
+                            <h4>${catList}</h4>
+                            <span>${b.period.charAt(0).toUpperCase() + b.period.slice(1)} Budget</span>
                         </div>
                     </div>
                     <div class="budget-value">
@@ -140,7 +184,12 @@ console.log('Category categoryId:', allCategories[0]?.categoryId, typeof allCate
     async function deleteBudget(id) {
         if (confirm("Xóa ngân sách này?")) {
             const res = await apiClient.fetch(`/budgets/${id}`, { method: 'DELETE' });
-            if (res.ok) init();
+            if (res.ok) {
+                alert('Xóa thành công!');
+                init();
+            } else {
+                alert('Lỗi khi xóa ngân sách');
+            }
         }
     }
 

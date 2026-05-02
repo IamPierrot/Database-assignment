@@ -1,4 +1,6 @@
-@{ Layout = "_MobileLayout"; }
+@{
+    Layout = "_MobileLayout";
+}
 <link rel="stylesheet" href="~/css/form.css" />
 
 <div class="auth-page">
@@ -10,70 +12,139 @@
     </div>
 
     <form id="budget-form" class="auth-form">
-        <!-- AMOUNT -->
+        <!-- CATEGORIES -->
         <div class="input-group">
-            <label>Amount</label>
-            <input type="number" id="limitAmount" class="input-field" placeholder="0.00" required>
-        </div>
-
-        <!-- PERIOD -->
-        <div class="input-group">
-            <label>Tracking Period</label>
-            <select id="period" class="input-field" required>
-                <option value="daily">Daily</option>
-                <option value="weekly">Weekly</option>
-                <option value="monthly" selected>Monthly</option>
-                <option value="yearly">Yearly</option>
+            <label>Category (Optional)</label>
+            <select id="category" class="input-field">
+                <option value="">-- No Category --</option>
             </select>
-        </div>
+            <small style="color: #999; margin-top: 4px;">This budget will track spending in the selected
+                category.</small>
+            </div>
 
-        <button type="submit" class="btn-primary" id="btnSubmit">
-            Save Budget
-        </button>
-    </form>
-</div>
+            <!-- AMOUNT -->
+            <div class="input-group">
+                <label>Limit Amount</label>
+                <input type="number" id="limitAmount" class="input-field" placeholder="0.00" step="0.01" min="0.01"
+                       required>
+                <small style="color: #999; margin-top: 4px;">Maximum spending allowed for this period.</small>
+            </div>
 
-<script>
-    const urlParams = new URLSearchParams(window.location.search);
-    const budgetId = urlParams.get('id');
+            <!-- PERIOD -->
+            <div class="input-group">
+                <label>Tracking Period</label>
+                <select id="period" class="input-field" required>
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly" selected>Monthly</option>
+                    <option value="yearly">Yearly</option>
+                </select>
+            </div>
 
-    async function initForm() {
-        // --- 2. EDIT MODE ---
-        if (budgetId) {
-            document.getElementById('pageTitle').innerText = "Edit Budget";
-            document.getElementById('btnSubmit').innerText = "Update Budget";
+            <button type="submit" class="btn-primary" id="btnSubmit" style="margin-top: 10px;">
+                Save Budget
+            </button>
+        </form>
+    </div>
 
-            const res = await apiClient.fetch('/budgets/' + budgetId);
-            if (res.ok) {
-                const b = await res.json();
-                document.getElementById('limitAmount').value = b.limitAmount;
-                document.getElementById('period').value = b.period;
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const budgetId = urlParams.get('id');
+        let allCategories = [];
+
+        async function initForm() {
+            // Load all categories
+            const resCategories = await apiClient.fetch('/categories');
+            if (resCategories.ok) {
+                allCategories = await resCategories.json();
+                const categorySelect = document.getElementById('category');
+            
+                allCategories.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat.categoryId;
+                    option.textContent = cat.categoryName;
+                    categorySelect.appendChild(option);
+                });
+            }
+
+            // --- EDIT MODE ---
+            if (budgetId) {
+                document.getElementById('pageTitle').innerText = "Edit Budget";
+                document.getElementById('btnSubmit').innerText = "Update Budget";
+
+                const res = await apiClient.fetch('/budgets/' + budgetId);
+                if (res.ok) {
+                    const b = await res.json();
+                    document.getElementById('limitAmount').value = b.limitAmount;
+                    document.getElementById('period').value = b.period;
+                
+                    // Find and select the category linked to this budget
+                    const linkedCategory = allCategories.find(c => c.budgetId == budgetId);
+                    if (linkedCategory) {
+                        document.getElementById('category').value = linkedCategory.categoryId;
+                    }
+                } else {
+                    alert('Không tìm thấy hạn mức này');
+                    location.href = '/App/Budget';
+                }
             }
         }
-    }
 
-    // --- SUBMIT ---
-    document.getElementById('budget-form').onsubmit = async (e) => {
-        e.preventDefault();
+        // --- SUBMIT ---
+        document.getElementById('budget-form').onsubmit = async (e) => {
+            e.preventDefault();
 
-        const payload = {
-            limitAmount: parseFloat(document.getElementById('limitAmount').value),
-            period: document.getElementById('period').value
+            const limitAmount = parseFloat(document.getElementById('limitAmount').value);
+            const period = document.getElementById('period').value;
+            const selectedCategoryId = document.getElementById('category').value;
+
+            if (limitAmount <= 0) {
+                alert('Hạn mức phải lớn hơn 0');
+                return;
+            }
+
+            const payload = {
+                limitAmount: limitAmount,
+                period: period
+            };
+
+            const method = budgetId ? 'PUT' : 'POST';
+            const url = budgetId ? `/budgets/${budgetId}` : '/budgets';
+
+            const res = await apiClient.fetch(url, {
+                method,
+                body: JSON.stringify(payload)
+            });
+
+            if (res.ok) {
+                const newBudgetId = budgetId || (await res.json()).budgetId;
+            
+                // If a category was selected, link it to the budget
+                if (selectedCategoryId) {
+                    const selectedCat = allCategories.find(c => String(c.categoryId) === String(selectedCategoryId));
+                    if (selectedCat) {
+                        const categoryUpdateRes = await apiClient.fetch(`/categories/${selectedCategoryId}`, {
+                            method: 'PUT',
+                            body: JSON.stringify({
+                                categoryName: selectedCat.categoryName,
+                                icon: selectedCat.icon,
+                                budgetId: newBudgetId
+                            })
+                        });
+                    
+                        if (!categoryUpdateRes.ok) {
+                            console.error('Failed to link category to budget');
+                        }
+                    }
+                }
+            
+                alert('Lưu thành công!');
+                location.href = '/App/Budget';
+            } else {
+                const error = await res.json();
+                alert('Lỗi: ' + (error.message || 'Không thể lưu hạn mức'));
+            }
         };
 
-        const method = budgetId ? 'PUT' : 'POST';
-        const url = budgetId ? `/budgets/${budgetId}` : '/budgets';
-
-        const res = await apiClient.fetch(url, {
-            method,
-            body: JSON.stringify(payload)
-        });
-
-        if (res.ok) {
-            alert("Lưu thành công!");
-            location.href = '/App/Budget';
-        }
-    };
-
-    document.addEventListener('DOMContentLoaded', initForm);
-</script>
+        document.addEventListener('DOMContentLoaded', initForm);
+    </script>

@@ -82,7 +82,7 @@
 <script>
     (async function () {
     const currentAction = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
-                        ViewContext.RouteData.Values["action"]?.ToString() ?? ""
+                                ViewContext.RouteData.Values["action"]?.ToString() ?? ""
                 ));
 
     const authPages = ["Login", "Register"];
