@@ -451,6 +451,85 @@
     .input-group {
         position: relative;
     }
+
+    .report-section {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .report-section h3 {
+        margin: 0 0 20px 0;
+        font-size: 16px;
+        font-weight: 700;
+        color: #102a43;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .report-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: flex-end;
+        margin-bottom: 16px;
+    }
+
+    .report-controls select,
+    .report-controls input {
+        flex: 1;
+        min-width: 140px;
+        padding: 12px 14px;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 14px;
+        font-family: inherit;
+        background: #f8fafc;
+        color: #102a43;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .report-controls select {
+        flex: 1.5;
+    }
+
+    .report-controls input {
+        flex: 1;
+    }
+
+    .report-controls select::placeholder,
+    .report-controls input::placeholder {
+        color: #a0aec0;
+    }
+
+    .report-controls select:focus,
+    .report-controls input:focus {
+        outline: none;
+        border-color: #2e7d32;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+    }
+
+    #report-generate-btn {
+        flex: 0 0 auto;
+        min-width: 120px;
+        padding: 12px 14px !important;
+        font-size: 13px !important;
+        gap: 6px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        white-space: nowrap;
+        height: fit-content;
+    }
+
+    .report-output {
+        margin-top: 16px;
+    }
 </style>
 
 <div class="mgmt-page">
@@ -474,6 +553,29 @@
         </form>
     </div>
 
+    <!-- Centralized Report Section -->
+    <div class="report-section" id="report-section">
+        <h3><i class="fa-solid fa-chart-bar"></i> Generate Report</h3>
+        <div class="report-controls">
+            <select id="report-group-select" required>
+                <option value="">Select a group</option>
+                @if (Model.Groups != null)
+                {
+                    @foreach (var group in Model.Groups)
+                    {
+                        <option value="@group.GroupId">@group.GroupName</option>
+                    }
+                }
+            </select>
+            <input type="date" id="report-from-date" placeholder="From Date" />
+            <input type="date" id="report-to-date" placeholder="To Date" />
+            <button type="button" id="report-generate-btn" class="primary-action-btn" onclick="loadCentralizedReport()">
+                <i class="fa-solid fa-refresh"></i> Generate
+            </button>
+        </div>
+        <div id="report-output" class="report-output"></div>
+    </div>
+
     <!-- Groups List -->
     <div id="group-display-container">
         @if (Model.Groups == null || Model.Groups.Count == 0)
@@ -495,7 +597,7 @@
                             <div class="group-info">
                                 <h4>@group.GroupName</h4>
                                 <p id="member-count-@group.GroupId">@(Model.MemberCounts.TryGetValue(group.GroupId, out var
-                                                                                                                                                                                                                count) ? count : 0) members</p>
+                                                                                                                                                                                                                                                                                        count) ? count : 0) members</p>
                                 </div>
                             </div>
                             <div class="expand-icon"><i class="fa-solid fa-chevron-down"></i></div>
@@ -511,8 +613,6 @@
                                         onclick="event.stopPropagation(); switchGroupTab('@group.GroupId', 'expenses', this)">Expenses</button>
                                 <button class="group-tab-btn"
                                         onclick="event.stopPropagation(); switchGroupTab('@group.GroupId', 'debts', this)">Debts</button>
-                                <button class="group-tab-btn"
-                                        onclick="event.stopPropagation(); switchGroupTab('@group.GroupId', 'report', this)">Report</button>
                             </div>
 
                             <!-- Members Tab -->
@@ -603,22 +703,7 @@
                                             </form>
                                         </div>
 
-                                        <!-- Report Tab -->
-                                        <div class="group-tab-content" id="tab-report-@group.GroupId">
-                                            <form class="group-form" style="display: block; margin-top: 0;" onclick="event.stopPropagation()">
-                                                <div class="input-group">
-                                                    <label>From Date</label>
-                                                    <input type="date" class="report-input-from" />
-                                                </div>
-                                                <div class="input-group">
-                                                    <label>To Date</label>
-                                                    <input type="date" class="report-input-to" />
-                                                </div>
-                                                <button type="button" class="btn-save full-width" style="margin-top: 8px;"
-                                                        onclick="event.stopPropagation(); loadGroupReport(@group.GroupId)">Generate Report</button>
-                                            </form>
-                                            <div id="report-list-@group.GroupId" class="transaction-list" style="margin-top: 16px;"></div>
-                                        </div>
+
                                     </div>
                                 </div>
                             }
@@ -662,6 +747,49 @@
                             console.error(`Error loading group ${groupId}:`, err);
                         }
                     }
+
+                    const UX = window.UX || (window.UX = {
+                        showToast(message, type = 'info') {
+                            let container = document.getElementById('toast-container');
+                            if (!container) {
+                                container = document.createElement('div');
+                                container.id = 'toast-container';
+                                document.body.appendChild(container);
+                            }
+
+                            const toast = document.createElement('div');
+                            toast.className = `toast toast-${type}`;
+                            toast.innerHTML = `
+                                                <i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-xmark' : type === 'warning' ? 'fa-triangle-exclamation' : 'fa-circle-info'}"></i>
+                                                <span>${message}</span>
+                                                <button type="button" class="toast-close" aria-label="Close">&times;</button>
+                                            `;
+
+                            const closeToast = () => toast.remove();
+                            toast.querySelector('.toast-close').addEventListener('click', closeToast);
+                            container.appendChild(toast);
+                            requestAnimationFrame(() => toast.classList.add('show'));
+                            window.setTimeout(closeToast, 3000);
+                        },
+                        showLoadingState(button) {
+                            if (!button) {
+                                return { restore() { } };
+                            }
+
+                            const originalHtml = button.innerHTML;
+                            button.disabled = true;
+                            button.classList.add('loading');
+                            button.innerHTML = '<i class="fa-solid fa-spinner"></i> Loading';
+
+                            return {
+                                restore() {
+                                    button.disabled = false;
+                                    button.classList.remove('loading');
+                                    button.innerHTML = originalHtml;
+                                }
+                            };
+                        }
+                    });
 
                     function toggleGroupDetails(cardEl, groupId) {
                         cardEl.classList.toggle('active');
@@ -716,11 +844,11 @@
                             const users = response && response.ok ? await response.json() : [];
                             const suggestionsBox = document.getElementById(`member-suggestions-${groupId}`);
                             suggestionsBox.innerHTML = users.map(user => `
-                                                                                        <button type="button" class="autocomplete-item" data-username="${user.username}" onclick="selectUser(event, '${user.username}', ${groupId})">
-                                                                                            <strong>${user.username}</strong>
-                                                                                            <span>${user.email}</span>
-                                                                                        </button>
-                                                                                    `).join('') || '<div class="autocomplete-empty">No users found</div>';
+                                                                                                                        <button type="button" class="autocomplete-item" data-username="${user.username}" onclick="selectUser(event, '${user.username}', ${groupId})">
+                                                                                                                            <strong>${user.username}</strong>
+                                                                                                                            <span>${user.email}</span>
+                                                                                                                        </button>
+                                                                                                                    `).join('') || '<div class="autocomplete-empty">No users found</div>';
                             suggestionsBox.classList.remove('hidden');
                         } catch (err) {
                             console.error('Error searching users:', err);
@@ -750,16 +878,16 @@
                         }
 
                         list.innerHTML = members.map(m => `
-                                                                                    <div class="group-list-item">
-                                                                                        <div class="group-list-item-info">
-                                                                                            <p class="group-list-item-name">${m.username}</p>
-                                                                                            <p class="group-list-item-desc">${m.email}</p>
-                                                                                        </div>
-                                                                                        <button type="button" style="background: none; border: none; color: #cbd5e0; cursor: pointer; font-size: 14px;" onclick="removeMember(${groupId}, '${m.username}')">
-                                                                                            <i class="fa-solid fa-user-minus"></i>
-                                                                                        </button>
-                                                                                    </div>
-                                                                                `).join('');
+                                            <div class="group-list-item">
+                                                <div class="group-list-item-info">
+                                                    <p class="group-list-item-name">${m.username}</p>
+                                                    <p class="group-list-item-desc">${m.email}</p>
+                                                </div>
+                                                <button type="button" style="background: none; border: none; color: #cbd5e0; cursor: pointer; font-size: 14px;" onclick="removeMember(${groupId}, '${m.username}')">
+                                                    <i class="fa-solid fa-user-minus"></i>
+                                                </button>
+                                            </div>
+                                        `).join('');
                     }
 
                     function renderExpenses(groupId, expenses) {
@@ -770,16 +898,16 @@
                         }
 
                         list.innerHTML = expenses.map(e => `
-                                                                                    <div class="group-list-item">
-                                                                                        <div class="group-list-item-info">
-                                                                                            <p class="group-list-item-name">${e.title}</p>
-                                                                                            <p class="group-list-item-desc">Paid by ${e.payerName} • ${e.splitCount} splits</p>
-                                                                                        </div>
-                                                                                        <div style="text-align: right;">
-                                                                                            <div style="font-weight: 700; color: #102a43;">${e.totalAmount.toFixed(2)}</div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                `).join('');
+                                            <div class="group-list-item">
+                                            <div class="group-list-item-info">
+                                                <p class="group-list-item-name">${e.title}</p>
+                                                <p class="group-list-item-desc">Paid by ${e.payerName} • ${e.splitCount} splits</p>
+                                            </div>
+                                            <div style="text-align: right;">
+                                                <div style="font-weight: 700; color: #102a43;">${e.totalAmount.toFixed(2)}</div>
+                                            </div>
+                                            </div>
+                                            `).join('');
                     }
 
                     function renderDebts(groupId, debts) {
@@ -792,19 +920,19 @@
                         list.innerHTML = debts.map(d => {
                             const progress = d.amount > 0 ? Math.min((d.paidAmount / d.amount) * 100, 100) : 0;
                             return `
-                                                                                        <div class="group-list-item">
-                                                                                            <div class="group-list-item-info">
-                                                                                                <p class="group-list-item-name">${d.name}</p>
-                                                                                                <p class="group-list-item-desc">${d.creditorName} ← ${d.debtorName}</p>
-                                                                                                <div style="margin-top: 6px; height: 4px; background: #f0f4f8; border-radius: 2px; overflow: hidden;">
-                                                                                                    <div style="height: 100%; width: ${progress}%; background: #2e7d32;"></div>
-                                                                                                </div>
-                                                                                            </div>
-                                                                                            <div style="text-align: right; min-width: 50px;">
-                                                                                                <div style="font-weight: 700; color: #102a43; font-size: 13px;">${d.remainingAmount.toFixed(2)}</div>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    `;
+                                                                                                                        <div class="group-list-item">
+                                                                                                                            <div class="group-list-item-info">
+                                                                                                                                <p class="group-list-item-name">${d.name}</p>
+                                                                                                                                <p class="group-list-item-desc">${d.creditorName} ← ${d.debtorName}</p>
+                                                                                                                                <div style="margin-top: 6px; height: 4px; background: #f0f4f8; border-radius: 2px; overflow: hidden;">
+                                                                                                                                    <div style="height: 100%; width: ${progress}%; background: #2e7d32;"></div>
+                                                                                                                                </div>
+                                                                                                                            </div>
+                                                                                                                            <div style="text-align: right; min-width: 50px;">
+                                                                                                                                <div style="font-weight: 700; color: #102a43; font-size: 13px;">${d.remainingAmount.toFixed(2)}</div>
+                                                                                                                            </div>
+                                                                                                                        </div>
+                                                                                                                    `;
                         }).join('');
                     }
 
@@ -826,10 +954,55 @@
                         if (expenseSelect) expenseSelect.innerHTML = expenseOptions || '<option value="">No expenses</option>';
                     }
 
+                    async function loadCentralizedReport() {
+                        const groupId = document.getElementById('report-group-select').value;
+                        const fromDate = document.getElementById('report-from-date').value;
+                        const toDate = document.getElementById('report-to-date').value;
+
+                        if (!groupId) {
+                            UX.showToast('Please select a group.', 'warning');
+                            return;
+                        }
+
+                        if (!fromDate || !toDate) {
+                            UX.showToast('Please select both dates.', 'warning');
+                            return;
+                        }
+
+                        if (fromDate > toDate) {
+                            UX.showToast('From date must be before or equal to To date.', 'warning');
+                            return;
+                        }
+
+                        const btn = document.getElementById('report-generate-btn');
+                        const loading = UX.showLoadingState(btn);
+
+                        try {
+                            const response = await apiClient.fetch(`/reports/expense-splits?groupId=${groupId}&fromDate=${fromDate}&toDate=${toDate}`);
+                            const reportData = response && response.ok ? await response.json() : [];
+                            renderCentralizedReport(reportData);
+                        } catch (err) {
+                            console.error('Error loading report:', err);
+                            UX.showToast('Could not load report.', 'error');
+                        } finally {
+                            loading.restore();
+                        }
+                    }
+
                     async function loadGroupReport(groupId) {
-                        const form = document.querySelector(`#details-${groupId} .group-tab-content:nth-child(4) form`);
+                        const form = document.getElementById(`report-form-${groupId}`);
+                        if (!form) {
+                            UX.showToast('Report form is not available.', 'error');
+                            return;
+                        }
+
                         const fromDateInput = form.querySelector('.report-input-from');
                         const toDateInput = form.querySelector('.report-input-to');
+
+                        if (!fromDateInput || !toDateInput) {
+                            UX.showToast('Please select both dates.', 'warning');
+                            return;
+                        }
 
                         const fromDate = fromDateInput.value;
                         const toDate = toDateInput.value;
@@ -854,24 +1027,54 @@
                         }
                     }
 
+                    function renderCentralizedReport(reportData) {
+                        const output = document.getElementById('report-output');
+                        if (!output) {
+                            return;
+                        }
+
+                        if (!reportData || reportData.length === 0) {
+                            output.innerHTML = '<div style="text-align: center; padding: 12px; color: #829ab1; font-size: 13px;"><i class="fa-solid fa-chart-bar"></i> No data for selected period</div>';
+                            return;
+                        }
+
+                        const formatAmount = value => Number(value ?? 0).toFixed(2);
+                        output.innerHTML = reportData.map(item => `
+                                            <div class="group-list-item">
+                                                <div class="group-list-item-info">
+                                                    <p class="group-list-item-name">${item.username ?? 'Unknown'}</p>
+                                                    <p class="group-list-item-desc">Paid: ${formatAmount(item.amountPaid)} • Owed: ${formatAmount(item.amountOwed)}</p>
+                                                </div>
+                                                <div style="text-align: right; min-width: 60px;">
+                                                    <div style="font-weight: 700; color: ${(Number(item.netAmount ?? 0) >= 0) ? '#2e7d32' : '#d32f2f'};">${Number(item.netAmount ?? 0) >= 0 ? '+' : ''}${formatAmount(item.netAmount)}</div>
+                                                </div>
+                                            </div>
+                                        `).join('');
+                    }
+
                     function renderReport(groupId, reportData) {
                         const list = document.getElementById(`report-list-${groupId}`);
+                        if (!list) {
+                            return;
+                        }
+
                         if (!reportData || reportData.length === 0) {
                             list.innerHTML = '<div style="text-align: center; padding: 12px; color: #829ab1; font-size: 13px;"><i class="fa-solid fa-chart-bar"></i> No data for selected period</div>';
                             return;
                         }
 
+                        const formatAmount = value => Number(value ?? 0).toFixed(2);
                         list.innerHTML = reportData.map(item => `
-                                                            <div class="group-list-item">
-                                                                <div class="group-list-item-info">
-                                                                    <p class="group-list-item-name">${item.username}</p>
-                                                                    <p class="group-list-item-desc">Paid: ${item.amountPaid.toFixed(2)} • Owed: ${item.amountOwed.toFixed(2)}</p>
-                                                                </div>
-                                                                <div style="text-align: right; min-width: 60px;">
-                                                                    <div style="font-weight: 700; color: ${item.netAmount >= 0 ? '#2e7d32' : '#d32f2f'};">${item.netAmount >= 0 ? '+' : ''}${item.netAmount.toFixed(2)}</div>
-                                                                </div>
-                                                            </div>
-                                                        `).join('');
+                                                                                            <div class="group-list-item">
+                                                                                                <div class="group-list-item-info">
+                                                                                                    <p class="group-list-item-name">${item.username ?? 'Unknown'}</p>
+                                                                                                    <p class="group-list-item-desc">Paid: ${formatAmount(item.amountPaid)} • Owed: ${formatAmount(item.amountOwed)}</p>
+                                                                                                </div>
+                                                                                                <div style="text-align: right; min-width: 60px;">
+                                                                                                    <div style="font-weight: 700; color: ${(Number(item.netAmount ?? 0) >= 0) ? '#2e7d32' : '#d32f2f'};">${Number(item.netAmount ?? 0) >= 0 ? '+' : ''}${formatAmount(item.netAmount)}</div>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        `).join('');
                     }
 
                     async function submitAddMember(event, groupId) {
