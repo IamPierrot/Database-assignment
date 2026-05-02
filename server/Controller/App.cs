@@ -96,6 +96,24 @@ public class App : Controller
         return View(model);
     }
 
+    public async Task<IActionResult> BudgetForm(int? id)
+    {
+        var token = GetAuthToken();
+        if (token is null)
+            return RedirectToAction(nameof(Login));
+
+        using var client = CreateClient();
+
+        BudgetModel? budget = null;
+
+        if (id.HasValue)
+        {
+            budget = await GetJsonAsync<BudgetModel>(client, $"/budgets/{id}", token);
+        }
+
+        return View(budget);
+    }
+
     public async Task<IActionResult> Activity()
     {
         var token = GetAuthToken();

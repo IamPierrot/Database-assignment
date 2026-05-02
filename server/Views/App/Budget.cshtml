@@ -1,85 +1,148 @@
-@model server.Model.AppBudgetViewModel
-@{
-    Layout = "_MobileLayout";
-}
+@{ Layout = "_MobileLayout"; }
 
 <link rel="stylesheet" href="~/css/budget.css" />
+<style>
+    .budget-page { padding: 20px; background: #f8fafc; min-height: 800px; padding-bottom: 100px; }
+    .budget-title { font-size: 24px; font-weight: 800; color: #102a43; margin-bottom: 8px; }
+    .budget-desc { font-size: 14px; color: #627d98; margin-bottom: 25px; }
 
+    /* Tab Switcher */
+    .tab-switcher { display: flex; background: #f0f4f8; border-radius: 14px; padding: 4px; margin-bottom: 20px; }
+    .tab-item { flex: 1; text-align: center; padding: 10px; font-size: 13px; font-weight: 700; color: #627d98; border-radius: 10px; cursor: pointer; transition: 0.3s; }
+    .tab-item.active { background: white; color: #1b5e20; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+
+    /* Swipe Item */
+    .swipe-item { position: relative; margin-bottom: 16px; background: #d32f2f; border-radius: 20px; overflow: hidden; }
+    .swipe-actions { position: absolute; right: 0; top: 0; bottom: 0; display: flex; width: 120px; z-index: 1; }
+    .action-btn { flex: 1; display: flex; align-items: center; justify-content: center; color: white; cursor: pointer; font-size: 18px; }
+    .btn-edit { background: #2196f3; }
+    .btn-delete { background: #d32f2f; }
+    
+    .swipe-content { 
+        position: relative; z-index: 2; background: white; padding: 20px; border-radius: 20px;
+        transition: transform 0.3s ease; cursor: grab; user-select: none;
+        display: flex; align-items: center; justify-content: space-between;
+    }
+    .swipe-item.active .swipe-content { transform: translateX(-120px); cursor: grabbing; }
+</style>
 <div class="budget-page">
-    <div class="budget-title">Monthly Budget</div>
-    <div class="budget-desc">Manage your limits and stay on track.</div>
+    <div class="budget-title">Budgets</div>
+    <div class="budget-desc">Quản lý hạn mức chi tiêu theo từng danh mục.</div>
 
     <div class="tab-switcher">
-        <div class="tab-item">Daily</div>
-        <div class="tab-item">Weekly</div>
-        <div class="tab-item active">Monthly</div>
+        <div class="tab-item" data-period="daily" onclick="changePeriod('daily')">Daily</div>
+        <div class="tab-item" data-period="weekly" onclick="changePeriod('weekly')">Weekly</div>
+        <div class="tab-item active" data-period="monthly" onclick="changePeriod('monthly')">Monthly</div>
+        <div class="tab-item" data-period="yearly" onclick="changePeriod('yearly')">Yearly</div>
     </div>
 
-    <div class="main-budget-card">
-        <span class="badge-used">@Model.SavingsRate.ToString("N0")% saved</span>
-        <div class="spent-label">TOTAL SPENT</div>
-        <div class="spent-amount">$@Model.TotalSpent.ToString("N2")</div>
-        
-        <div class="progress-container">
-            <div class="progress-fill" style="width: @(Math.Min(Model.TotalSpent / (Model.TotalLimit <= 0 ? 1 : Model.TotalLimit) * 100, 100).ToString("N0"))%; background: #2e7d32;"></div>
-        </div>
-        <div class="limit-info">
-            <span>$0</span>
-            <span>Limit: $@Model.TotalLimit.ToString("N2")</span>
-        </div>
+    <div class="budget-list" id="budget-list">
+
     </div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
-        <span style="font-weight:700; color:#102a43;">Categories</span>
-        <span style="color:#2e7d32; font-size:13px; font-weight:700; cursor:pointer;"><i class="fa-solid fa-circle-plus"></i> Add New</span>
-    </div>
-
-    <div class="category-list">
-        @if (Model.Budgets.Any())
-        {
-            foreach (var budget in Model.Budgets)
-            {
-                var percent = Math.Min(budget.PercentUsed, 100);
-                var percentText = percent.ToString("N0");
-                var color = budget.IsOverLimit ? "#d32f2f" : "#2196f3";
-                var label = budget.IsOverLimit ? $"Over by ${budget.UsedAmount - budget.LimitAmount:N2}" : $"${budget.RemainingAmount:N2} left";
-
-                <div class="category-item">
-                    <div class="cat-header">
-                        <div class="cat-icon" style="background:#e3f2fd; color:@color;"><i class="fa-solid fa-chart-pie"></i></div>
-                        <div class="cat-info">
-                            <div class="cat-name">Budget #@budget.BudgetId</div>
-                            <div class="cat-spent">$@budget.UsedAmount.ToString("N2") / $@budget.LimitAmount.ToString("N2") @budget.Period</div>
-                        </div>
-                        <div class="cat-status" style="color:@color;">@label</div>
-                    </div>
-                    <div class="progress-container">
-                        <div class="progress-fill" style="width: @percentText%; background: @color;"></div>
-                    </div>
-                </div>
-            }
-        }
-        else
-        {
-            <div class="category-item">
-                <div class="cat-header">
-                    <div class="cat-info">
-                        <div class="cat-name">No budgets yet</div>
-                        <div class="cat-spent">Create a budget to see spending progress here.</div>
-                    </div>
-                </div>
-            </div>
-        }
-    </div>
-
-    <div class="stats-grid">
-        <div class="stat-box">
-            <div class="stat-label"><i class="fa-solid fa-chart-line"></i> Savings Rate</div>
-            <div class="stat-value">@Model.SavingsRate.ToString("N0")%</div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-label"><i class="fa-solid fa-calendar-days"></i> Days Left</div>
-            <div class="stat-value">@Model.DaysLeft Days</div>
-        </div>
-    </div>
+    <button class="fixed-plus-btn"
+            style="position:sticky; bottom:80px; margin-left: calc(100% - 56px - 16px); width:56px; height:56px; border-radius: 50%; background:#1b5e20; color:white; border:none; font-size:24px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);">
+        <a href="/App/BudgetForm" style="color: white; width: 100%; height: 100%; cursor: pointer;">
+            <i class="fa-solid fa-plus"></i>
+        </a>
+    </button>
 </div>
+
+<script>
+    let allBudgets = [];
+    let allCategories = [];
+    let currentPeriod = 'monthly';
+    let isDragging = false; let startX = 0; let currentItem = null;
+
+    async function init() {
+        const [resBudgets, resCategories] = await Promise.all([
+            apiClient.fetch('/budgets'),
+            apiClient.fetch('/categories')
+        ]);
+
+        if (resBudgets.ok && resCategories.ok) {
+            allBudgets = await resBudgets.json();
+            allCategories = await resCategories.json();
+            renderBudgets();
+        }
+    }
+
+    function renderBudgets() {
+        const container = document.getElementById('budget-list');
+        const filtered = allBudgets.filter(b => b.period === currentPeriod);
+
+        if (filtered.length === 0) {
+            container.innerHTML = `<p style="text-align:center; color:#999; margin-top:50px;">Chưa có hạn mức ${currentPeriod} nào.</p>`;
+            return;
+        }
+    
+        container.innerHTML = filtered.map(b => {
+            const cat = allCategories.find(c => String(c.budgetId) === String(b.budgetId)) 
+    || { categoryName: 'Uncategorized', icon: 'fa-tags', color: '#627d98' };
+            console.log('Budget categoryId:', b.categoryId, typeof b.categoryId);
+console.log('Category categoryId:', allCategories[0]?.categoryId, typeof allCategories[0]?.categoryId);
+            return `
+            <div class="swipe-item">
+                <div class="swipe-actions">
+                    <div class="action-btn btn-edit" onclick="location.href='/App/BudgetForm?id=${b.budgetId}'">
+                        <i class="fa-solid fa-pen"></i>
+                    </div>
+                    <div class="action-btn btn-delete" onclick="deleteBudget(${b.budgetId})">
+                        <i class="fa-solid fa-trash"></i>
+                    </div>
+                </div>
+                <div class="swipe-content" 
+                     onmousedown="dragStart(event)" onmousemove="dragMove(event)" onmouseup="dragEnd(event)" onmouseleave="dragEnd(event)"
+                     ontouchstart="dragStart(event)" ontouchmove="dragMove(event)" ontouchend="dragEnd(event)">
+                    <div class="cat-info">
+                        <div class="cat-icon" style="background: #f0f4f8; color: #1b5e20;">
+                            <i class="fa-solid ${cat.icon || 'fa-wallet'}"></i>
+                        </div>
+                        <div class="cat-details">
+                            <h4>${cat.categoryName}</h4>
+                            <span>Amount ${b.period}</span>
+                            <br>
+                            <span>BudgetId ${b.budgetId}</span>
+                        </div>
+                    </div>
+                    <div class="budget-value">
+                        <span class="limit-price">$${b.limitAmount.toLocaleString()}</span>
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    function dragStart(e) {
+        isDragging = true;
+        startX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+        currentItem = e.currentTarget.parentElement;
+        document.querySelectorAll('.swipe-item').forEach(el => { if (el !== currentItem) el.classList.remove('active'); });
+    }
+    function dragMove(e) {
+        if (!isDragging) return;
+        const x = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+        if (startX - x > 50) currentItem.classList.add('active');
+        else if (startX - x < -50) currentItem.classList.remove('active');
+    }
+    function dragEnd() { isDragging = false; }
+
+    function changePeriod(p) {
+        currentPeriod = p;
+
+        document.querySelectorAll('.tab-item').forEach(el => 
+            el.classList.toggle('active', el.dataset.period === p)
+        );
+
+        renderBudgets();
+    }
+
+    async function deleteBudget(id) {
+        if (confirm("Xóa ngân sách này?")) {
+            const res = await apiClient.fetch(`/budgets/${id}`, { method: 'DELETE' });
+            if (res.ok) init();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+</script>

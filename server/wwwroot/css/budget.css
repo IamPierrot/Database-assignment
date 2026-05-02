@@ -6,46 +6,357 @@
 }
 
 /* Header & Tab Switcher */
-.budget-title { font-size: 24px; font-weight: 800; color: #102a43; margin-bottom: 4px; }
-.budget-desc { font-size: 13px; color: #627d98; margin-bottom: 20px; }
+.budget-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #102a43;
+    margin-bottom: 4px;
+}
+.budget-desc {
+    font-size: 13px;
+    color: #627d98;
+    margin-bottom: 20px;
+}
 
 .tab-switcher {
-    display: flex; background: #f0f4f8; border-radius: 12px; padding: 4px; margin-bottom: 24px;
+    display: flex;
+    background: #f0f4f8;
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 24px;
 }
 .tab-item {
-    flex: 1; text-align: center; padding: 8px; font-size: 13px; 
-    font-weight: 600; color: #486581; border-radius: 10px; cursor: pointer;
+    flex: 1;
+    text-align: center;
+    padding: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #486581;
+    border-radius: 10px;
+    cursor: pointer;
 }
-.tab-item.active { background: white; color: #2e7d32; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.tab-item.active {
+    background: white;
+    color: #2e7d32;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
 
 /* Main Budget Card */
 .main-budget-card {
-    background: white; border-radius: 20px; padding: 20px; margin-bottom: 24px;
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 24px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.03);
 }
-.spent-label { font-size: 11px; color: #829ab1; font-weight: 700; letter-spacing: 1px; }
-.spent-amount { font-size: 28px; font-weight: 800; color: #102a43; margin: 8px 0; }
-.badge-used { 
-    float: right; background: #e8f5e9; color: #2e7d32; 
-    padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
+.spent-label {
+    font-size: 11px;
+    color: #829ab1;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+.spent-amount {
+    font-size: 28px;
+    font-weight: 800;
+    color: #102a43;
+    margin: 8px 0;
+}
+.badge-used {
+
+    float: right;
+    background: #e8f5e9;
+    color: #2e7d32;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
 }
 
 /* Progress Bar chung */
-.progress-container { height: 8px; background: #f0f4f8; border-radius: 10px; margin: 12px 0; overflow: hidden; }
-.progress-fill { height: 100%; border-radius: 10px; }
-.limit-info { display: flex; justify-content: space-between; font-size: 11px; color: #627d98; font-weight: 600; }
+.progress-container {
+    height: 8px;
+    background: #f0f4f8;
+    border-radius: 10px;
+    margin: 12px 0;
+    overflow: hidden;
+}
+.progress-fill {
+    height: 100%;
+    border-radius: 10px;
+}
+.limit-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #627d98;
+    font-weight: 600;
+}
 
 /* Category List */
-.category-item { background: white; border-radius: 18px; padding: 16px; margin-bottom: 12px; }
-.cat-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
-.cat-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
-.cat-info { flex: 1; }
-.cat-name { font-weight: 700; font-size: 14px; color: #334e68; }
-.cat-spent { font-size: 12px; color: #627d98; margin-top: 2px; }
-.cat-status { font-size: 12px; font-weight: 700; }
+.category-item {
+    background: white;
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 12px;
+}
+/* .cat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+.cat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.cat-info {
+    flex: 1;
+}
+.cat-name {
+    font-weight: 700;
+    font-size: 14px;
+    color: #334e68;
+}
+.cat-spent {
+    font-size: 12px;
+    color: #627d98;
+    margin-top: 2px;
+}
+.cat-status {
+    font-size: 12px;
+    font-weight: 700;
+} */
 
 /* Grid stats ở dưới */
-.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
-.stat-box { background: #eef2ff; border-radius: 18px; padding: 16px; }
-.stat-label { font-size: 11px; color: #486581; font-weight: 700; margin-bottom: 8px; }
-.stat-value { font-size: 18px; font-weight: 800; color: #102a43; }
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 20px;
+}
+.stat-box {
+    background: #eef2ff;
+    border-radius: 18px;
+    padding: 16px;
+}
+.stat-label {
+    font-size: 11px;
+    color: #486581;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+.stat-value {
+    font-size: 18px;
+    font-weight: 800;
+    color: #102a43;
+}
+
+/* =========================
+   1. PAGE LAYOUT
+========================= */
+.budget-page {
+    padding: 20px;
+    padding-bottom: 100px;
+    min-height: 100vh;
+    background: #f8fafc;
+}
+
+.budget-title {
+    margin-bottom: 8px;
+
+    font-size: 24px;
+    font-weight: 800;
+    color: #102a43;
+}
+
+.budget-desc {
+    margin-bottom: 25px;
+
+    font-size: 14px;
+    color: #627d98;
+}
+
+
+/* =========================
+   2. TAB SWITCHER
+========================= */
+.tab-switcher {
+    display: flex;
+    padding: 4px;
+    margin-bottom: 20px;
+
+    background: #f0f4f8;
+    border-radius: 14px;
+}
+
+.tab-item {
+    flex: 1;
+    padding: 10px;
+
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #627d98;
+
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.tab-item.active {
+    background: #ffffff;
+    color: #1b5e20;
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+
+/* =========================
+   3. SWIPE ITEM
+========================= */
+.swipe-item {
+    position: relative;
+    margin-bottom: 16px;
+
+    background: #d32f2f;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+/* Actions (Edit / Delete) */
+.swipe-actions {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+
+    display: flex;
+    width: 120px;
+    z-index: 1;
+}
+
+.action-btn {
+    flex: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 18px;
+    color: white;
+    cursor: pointer;
+}
+
+.btn-edit {
+    background: #2196f3;
+}
+
+.btn-delete {
+    background: #d32f2f;
+}
+
+
+/* Content (main card) */
+.swipe-content {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 20px;
+
+    background: white;
+    border-radius: 20px;
+
+    cursor: grab;
+    user-select: none;
+    transition: transform 0.3s ease;
+}
+
+.swipe-item.active .swipe-content {
+    transform: translateX(-120px);
+    cursor: grabbing;
+}
+
+
+/* =========================
+   4. CATEGORY INFO
+========================= */
+.cat-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.cat-icon {
+    width: 45px;
+    height: 45px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 20px;
+    border-radius: 12px;
+}
+
+.cat-details h4 {
+    margin: 0;
+
+    font-size: 15px;
+    color: #102a43;
+}
+
+.cat-details span {
+    font-size: 12px;
+    color: #627d98;
+}
+
+
+/* =========================
+   5. BUDGET VALUE
+========================= */
+.budget-value {
+    text-align: right;
+}
+
+.limit-price {
+    display: block;
+
+    font-size: 18px;
+    font-weight: 800;
+    color: #1b5e20;
+}
+
+
+/* =========================
+   6. FLOATING ACTION BUTTON
+========================= */
+.add-fab {
+    position: fixed;
+    bottom: 30px;
+    right: 25px;
+
+    width: 56px;
+    height: 56px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 24px;
+    color: white;
+    text-decoration: none;
+
+    background: #1b5e20;
+    border-radius: 50%;
+    z-index: 100;
+
+    box-shadow: 0 4px 15px rgba(27, 94, 32, 0.4);
+}

@@ -1,0 +1,79 @@
+@{ Layout = "_MobileLayout"; }
+<link rel="stylesheet" href="~/css/form.css" />
+
+<div class="auth-page">
+    <div class="auth-header" style="display: flex; align-items: center; gap: 12px;">
+        <div class="back-btn" onclick="location.href='/App/Budget'">
+            <i class="fa-solid fa-chevron-left"></i>
+        </div>
+        <h2 id="pageTitle">Add Budget</h2>
+    </div>
+
+    <form id="budget-form" class="auth-form">
+        <!-- AMOUNT -->
+        <div class="input-group">
+            <label>Amount</label>
+            <input type="number" id="limitAmount" class="input-field" placeholder="0.00" required>
+        </div>
+
+        <!-- PERIOD -->
+        <div class="input-group">
+            <label>Tracking Period</label>
+            <select id="period" class="input-field" required>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly" selected>Monthly</option>
+                <option value="yearly">Yearly</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn-primary" id="btnSubmit">
+            Save Budget
+        </button>
+    </form>
+</div>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const budgetId = urlParams.get('id');
+
+    async function initForm() {
+        // --- 2. EDIT MODE ---
+        if (budgetId) {
+            document.getElementById('pageTitle').innerText = "Edit Budget";
+            document.getElementById('btnSubmit').innerText = "Update Budget";
+
+            const res = await apiClient.fetch('/budgets/' + budgetId);
+            if (res.ok) {
+                const b = await res.json();
+                document.getElementById('limitAmount').value = b.limitAmount;
+                document.getElementById('period').value = b.period;
+            }
+        }
+    }
+
+    // --- SUBMIT ---
+    document.getElementById('budget-form').onsubmit = async (e) => {
+        e.preventDefault();
+
+        const payload = {
+            limitAmount: parseFloat(document.getElementById('limitAmount').value),
+            period: document.getElementById('period').value
+        };
+
+        const method = budgetId ? 'PUT' : 'POST';
+        const url = budgetId ? `/budgets/${budgetId}` : '/budgets';
+
+        const res = await apiClient.fetch(url, {
+            method,
+            body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+            alert("Lưu thành công!");
+            location.href = '/App/Budget';
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', initForm);
+</script>
