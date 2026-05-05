@@ -1,6 +1,7 @@
 @model server.Model.AppHomeViewModel
 @{
     Layout = "_MobileLayout";
+    var vndCulture = new System.Globalization.CultureInfo("vi-VN");
     var avatarUrl = string.IsNullOrWhiteSpace(Model.User.Avatar)
         ? $"https://ui-avatars.com/api/?name={System.Uri.EscapeDataString(Model.User.Username)}&background=2e7d32&color=fff"
         : Model.User.Avatar;
@@ -22,11 +23,10 @@
     <div class="balance-card">
         <i class="fa-solid fa-wallet wallet-icon"></i>
         <div class="label">Total Balance</div>
-        <div class="amount">$@Model.TotalBalance.ToString("N2")</div>
+        <div class="amount">@Model.TotalBalance.ToString("N0", vndCulture) ₫</div>
         <div class="trend">
-            <i class="fa-solid fa-arrow-trend-up"></i> @((Model.IncomeTotal - Model.ExpenseTotal) >= 0 ? "+" :
-                                                                                                                                                "")@((Model.IncomeTotal - Model.ExpenseTotal).ToString("N2")) <span
-            style="opacity:0.6; margin-left:8px;">USD</span>
+            <i class="fa-solid fa-arrow-trend-up"></i> @((Model.IncomeTotal - Model.ExpenseTotal) >= 0 ? "+" : "")@((Model.IncomeTotal - Model.ExpenseTotal).ToString("N0", vndCulture)) <span
+            style="opacity:0.6; margin-left:8px;">₫</span>
         </div>
     </div>
 
@@ -42,11 +42,11 @@
             <div class="stat-row">
                 <div class="stat-card income">
                     <div class="type"><i class="fa-solid fa-circle-arrow-down icon"></i> Income</div>
-                    <div class="val">$@Model.IncomeTotal.ToString("N2")</div>
+                    <div class="val">@Model.IncomeTotal.ToString("N0", vndCulture) ₫</div>
                 </div>
                 <div class="stat-card expense">
                     <div class="type"><i class="fa-solid fa-circle-arrow-up icon"></i> Expenses</div>
-                    <div class="val">$@Model.ExpenseTotal.ToString("N2")</div>
+                    <div class="val">@Model.ExpenseTotal.ToString("N0", vndCulture) ₫</div>
                 </div>
             </div>
 
@@ -60,14 +60,14 @@
                         <div class="debt-indicator" style="background:#2e7d32;"></div>
                         <span class="debt-label">Income</span>
                     </div>
-                    <span class="debt-val" style="color:#2e7d32;">$@Model.IncomeTotal.ToString("N2")</span>
+                    <span class="debt-val" style="color:#2e7d32;">@Model.IncomeTotal.ToString("N0", vndCulture) ₫</span>
                 </div>
                 <div class="debt-item">
                     <div class="debt-info">
                         <div class="debt-indicator" style="background:#d32f2f;"></div>
                         <span class="debt-label">Expenses</span>
                     </div>
-                    <span class="debt-val" style="color:#d32f2f;">$@Model.ExpenseTotal.ToString("N2")</span>
+                    <span class="debt-val" style="color:#d32f2f;">@Model.ExpenseTotal.ToString("N0", vndCulture) ₫</span>
                 </div>
             </div>
 
@@ -103,7 +103,7 @@
                                 </div>
                             </div>
                             <div class="trans-amount @(transaction.IsIncome ? "amt-positive" : "amt-negative")">
-                                @(transaction.IsIncome ? "+" : "-")$@transaction.Amount.ToString("N2")
+                                @(transaction.IsIncome ? "+" : "-")@transaction.Amount.ToString("N0", new System.Globalization.CultureInfo("vi-VN")) ₫
                             </div>
                         </div>
                     }
@@ -120,7 +120,7 @@
                                 <p>Add your first transaction to see it here</p>
                             </div>
                         </div>
-                        <div class="trans-amount amt-positive">$0.00</div>
+                        <div class="trans-amount amt-positive">0 ₫</div>
                     </div>
                 }
             </div>

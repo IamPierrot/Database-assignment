@@ -174,28 +174,12 @@ CREATE PROCEDURE sp_InsertTransaction(
     IN p_account_id INT
 )
 BEGIN
-    DECLARE v_balance DECIMAL(18,2);
-
     IF p_amount <= 0 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Lỗi Validate: Số tiền phải lớn hơn 0.';
     END IF;
 
     IF p_trans_type NOT IN ('income', 'expense') THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Lỗi Validate: Loại giao dịch không hợp lệ.';
-    END IF;
-
-    SELECT balance INTO v_balance
-    FROM account
-    WHERE account_id = p_account_id
-      AND user_id = p_user_id
-    LIMIT 1;
-
-    IF v_balance IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Lỗi: Không tìm thấy tài khoản.';
-    END IF;
-
-    IF p_trans_type = 'expense' AND v_balance < p_amount THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Khong du tien';
     END IF;
 
     INSERT INTO `transaction` (note, amount, date, trans_type, account_id)
@@ -217,11 +201,6 @@ BEGIN
     DECLARE v_old_account_id INT;
     DECLARE v_old_amount DECIMAL(18,2);
     DECLARE v_old_trans_type VARCHAR(10);
-    DECLARE v_old_account_balance DECIMAL(18,2);
-    DECLARE v_new_account_balance DECIMAL(18,2);
-    DECLARE v_old_effect DECIMAL(18,2);
-    DECLARE v_new_effect DECIMAL(18,2);
-    DECLARE v_same_account_balance DECIMAL(18,2);
 
     IF p_amount <= 0 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Lỗi Validate: Số tiền phải lớn hơn 0.';
@@ -234,47 +213,11 @@ BEGIN
     SELECT t.account_id, t.amount, t.trans_type
     INTO v_old_account_id, v_old_amount, v_old_trans_type
     FROM `transaction` t
-    INNER JOIN account a ON t.account_id = a.account_id
     WHERE t.transaction_id = p_transaction_id
-      AND a.user_id = p_user_id
     LIMIT 1;
 
     IF v_old_account_id IS NULL THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Lỗi: Không tìm thấy giao dịch.';
-    END IF;
-
-    SELECT balance INTO v_old_account_balance
-    FROM account
-    WHERE account_id = v_old_account_id
-      AND user_id = p_user_id
-    LIMIT 1;
-
-    SELECT balance INTO v_new_account_balance
-    FROM account
-    WHERE account_id = p_account_id
-      AND user_id = p_user_id
-    LIMIT 1;
-
-    IF v_new_account_balance IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Lỗi: Không tìm thấy tài khoản.';
-    END IF;
-
-    SET v_old_effect = IF(v_old_trans_type = 'income', v_old_amount, -v_old_amount);
-    SET v_new_effect = IF(p_trans_type = 'income', p_amount, -p_amount);
-
-    IF v_old_account_id = p_account_id THEN
-        SET v_same_account_balance = v_old_account_balance - v_old_effect + v_new_effect;
-        IF v_same_account_balance < 0 THEN
-            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Khong du tien';
-        END IF;
-    ELSE
-        IF v_old_account_balance - v_old_effect < 0 THEN
-            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Khong du tien';
-        END IF;
-
-        IF v_new_account_balance + v_new_effect < 0 THEN
-            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Khong du tien';
-        END IF;
     END IF;
 
     UPDATE `transaction`
@@ -296,18 +239,13 @@ BEGIN
     IF NOT EXISTS (
         SELECT 1
         FROM `transaction` t
-        INNER JOIN account a ON t.account_id = a.account_id
         WHERE t.transaction_id = p_transaction_id
-          AND a.user_id = p_user_id
     ) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Lỗi: Không tìm thấy giao dịch.';
     END IF;
 
-    DELETE t
-    FROM `transaction` t
-    INNER JOIN account a ON t.account_id = a.account_id
-    WHERE t.transaction_id = p_transaction_id
-      AND a.user_id = p_user_id;
+    DELETE FROM `transaction`
+    WHERE transaction_id = p_transaction_id;
 
     SELECT ROW_COUNT() AS affected_rows;
 END$$
