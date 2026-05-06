@@ -184,11 +184,12 @@
     async function deleteBudget(id) {
         if (confirm("Xóa ngân sách này?")) {
             const res = await apiClient.fetch(`/budgets/${id}`, { method: 'DELETE' });
-            if (res.ok) {
+            if (res && res.ok) {
                 alert('Xóa thành công!');
                 init();
             } else {
-                alert('Lỗi khi xóa ngân sách');
+                const errorMessage = await apiClient.getErrorMessage(res);
+                alert(`Lỗi khi xóa ngân sách: ${errorMessage}`);
             }
         }
     }

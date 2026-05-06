@@ -371,11 +371,12 @@
                     toggleAddTypeForm(null, catId);
                 }
             } else {
-                alert('Error creating type');
+                const errorMessage = await apiClient.getErrorMessage(res);
+                alert('Lỗi: ' + errorMessage);
             }
         } catch (err) {
             console.error('Error submitting type:', err);
-            alert('Error creating type');
+            alert('Lỗi: ' + (err.message || 'Không thể tạo loại chi tiết'));
         }
     }
 
@@ -427,6 +428,9 @@
         if (res.ok) {
             alert("Created!");
             window.location.href = '/App/Category';
+        } else {
+            const errorMessage = await apiClient.getErrorMessage(res);
+            alert('Lỗi: ' + errorMessage);
         }
     };
 

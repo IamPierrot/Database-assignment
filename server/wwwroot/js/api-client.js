@@ -32,4 +32,34 @@ const apiClient = {
         }
         return response;
     },
+
+    async getErrorMessage(response) {
+        if (!response) {
+            return "Không thể kết nối đến máy chủ.";
+        }
+
+        const contentType = response.headers.get("content-type") || "";
+        if (contentType.includes("application/json")) {
+            try {
+                const body = await response.json();
+                if (body && body.message) {
+                    return body.message;
+                }
+                return JSON.stringify(body);
+            } catch {
+                // ignore parse error
+            }
+        }
+
+        try {
+            const text = await response.text();
+            if (text) {
+                return text;
+            }
+        } catch {
+            // ignore parse error
+        }
+
+        return response.statusText || `HTTP ${response.status}`;
+    },
 };

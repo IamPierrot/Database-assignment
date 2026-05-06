@@ -133,7 +133,8 @@
                         });
                     
                         if (!categoryUpdateRes.ok) {
-                            console.error('Failed to link category to budget');
+                            const linkError = await apiClient.getErrorMessage(categoryUpdateRes);
+                            console.error(`Failed to link category to budget: ${linkError}`);
                         }
                     }
                 }
@@ -141,8 +142,8 @@
                 alert('Lưu thành công!');
                 location.href = '/App/Budget';
             } else {
-                const error = await res.json();
-                alert('Lỗi: ' + (error.message || 'Không thể lưu hạn mức'));
+                const errorMessage = await apiClient.getErrorMessage(res);
+                alert('Lỗi: ' + errorMessage);
             }
         };
 

@@ -5,8 +5,8 @@ namespace server.Service;
 
 public interface IBudgetService
 {
-    Task<List<BudgetModel>> GetAllBudgetsAsync(CancellationToken cancellationToken = default);
-    Task<BudgetModel?> GetBudgetByIdAsync(int budgetId, CancellationToken cancellationToken = default);
+    Task<List<BudgetModel>> GetAllBudgetsAsync(int userId, CancellationToken cancellationToken = default);
+    Task<BudgetModel?> GetBudgetByIdAsync(int userId, int budgetId, CancellationToken cancellationToken = default);
     Task<int> CreateBudgetAsync(CreateBudgetRequest request, CancellationToken cancellationToken = default);
     Task<bool> UpdateBudgetAsync(int budgetId, UpdateBudgetRequest request, CancellationToken cancellationToken = default);
     Task<bool> DeleteBudgetAsync(int budgetId, CancellationToken cancellationToken = default);
@@ -16,7 +16,7 @@ public class BudgetService(IMySqlConnectionFactory connectionFactory) : IBudgetS
 {
     private readonly IMySqlConnectionFactory _connectionFactory = connectionFactory;
 
-    public async Task<List<BudgetModel>> GetAllBudgetsAsync(CancellationToken cancellationToken = default)
+    public async Task<List<BudgetModel>> GetAllBudgetsAsync(int userId, CancellationToken cancellationToken = default)
     {
         var budgets = new List<BudgetModel>();
 
@@ -24,11 +24,15 @@ public class BudgetService(IMySqlConnectionFactory connectionFactory) : IBudgetS
         await connection.OpenAsync(cancellationToken);
 
         const string sql = @"
-            SELECT budget_id, limit_amount, period
-            FROM budget
-            ORDER BY budget_id;";
+            SELECT DISTINCT b.budget_id, b.limit_amount, b.period
+            FROM budget b
+            INNER JOIN category c ON c.budget_id = b.budget_id
+            WHERE c.user_id = @user_id
+            ORDER BY b.budget_id;";
 
         await using var command = new MySqlCommand(sql, connection);
+        command.Parameters.AddWithValue("@user_id", userId);
+
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
         while (await reader.ReadAsync(cancellationToken))
@@ -39,19 +43,22 @@ public class BudgetService(IMySqlConnectionFactory connectionFactory) : IBudgetS
         return budgets;
     }
 
-    public async Task<BudgetModel?> GetBudgetByIdAsync(int budgetId, CancellationToken cancellationToken = default)
+    public async Task<BudgetModel?> GetBudgetByIdAsync(int userId, int budgetId, CancellationToken cancellationToken = default)
     {
         await using var connection = _connectionFactory.CreateConnection();
         await connection.OpenAsync(cancellationToken);
 
         const string sql = @"
-            SELECT budget_id, limit_amount, period
-            FROM budget
-            WHERE budget_id = @budget_id
+            SELECT b.budget_id, b.limit_amount, b.period
+            FROM budget b
+            INNER JOIN category c ON c.budget_id = b.budget_id
+            WHERE b.budget_id = @budget_id
+              AND c.user_id = @user_id
             LIMIT 1;";
 
         await using var command = new MySqlCommand(sql, connection);
         command.Parameters.AddWithValue("@budget_id", budgetId);
+        command.Parameters.AddWithValue("@user_id", userId);
 
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         if (!await reader.ReadAsync(cancellationToken))

@@ -425,8 +425,8 @@
                     loadUserProfile(); // Reload để cập nhật ảnh mới lên giao diện
                     closeModal();
                 } else {
-                    const err = await res.json();
-                    alert(err.message || 'Error updating avatar');
+                    const errorMessage = await apiClient.getErrorMessage(res);
+                    alert(errorMessage);
                 }
             });
         };
@@ -472,8 +472,8 @@
                     loadUserProfile(); // Reload thông tin mới
                     closeModal();
                 } else {
-                    const err = await res.json();
-                    alert(err.message || 'Error updating contact');
+                    const errorMessage = await apiClient.getErrorMessage(res);
+                    alert(errorMessage);
                 }
             });
         };
@@ -515,8 +515,8 @@
                     alert('Password updated!');
                     closeModal();
                 } else {
-                    const err = await res.json();
-                    alert(err.message || 'Error');
+                    const errorMessage = await apiClient.getErrorMessage(res);
+                    alert(errorMessage);
                 }
             });
         };
@@ -547,8 +547,8 @@
                     localStorage.clear();
                     window.location.href = '/App/Login';
                 } else {
-                    const err = await res.json();
-                    alert(err.message || 'Không thể xóa tài khoản lúc này. Vui lòng thử lại sau.');
+                    const errorMessage = await apiClient.getErrorMessage(res);
+                    alert(errorMessage);
                 }
             } catch (err) {
                 console.error("Delete user error:", err);

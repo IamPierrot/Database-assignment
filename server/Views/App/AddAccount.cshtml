@@ -147,8 +147,8 @@
             alert('Tạo tài khoản thành công!');
             window.location.href = '/App/Profile';
         } else {
-            const err = await res.json();
-            alert('Lỗi: ' + (err.message || 'Không thể tạo tài khoản'));
+            const errorMessage = await apiClient.getErrorMessage(res);
+            alert('Lỗi: ' + errorMessage);
         }
     };
 
@@ -166,7 +166,8 @@
             await init();
             switchTab('acc');
         } else {
-            alert('Lỗi: Tên loại này có thể đã tồn tại hoặc không hợp lệ.');
+            const errorMessage = await apiClient.getErrorMessage(res);
+            alert('Lỗi: ' + errorMessage);
         }
     };
 

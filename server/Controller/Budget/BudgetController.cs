@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using MySqlConnector;
 using server.Model;
 using server.Service;
+using System.Security.Claims;
 
 namespace server.Controller.Budget;
 
@@ -17,7 +18,13 @@ public class BudgetController(IBudgetService budgetService, ILogger<BudgetContro
     [HttpGet]
     public async Task<ActionResult<IEnumerable<BudgetModel>>> GetBudgets()
     {
-        return Ok(await _budgetService.GetAllBudgetsAsync(HttpContext.RequestAborted));
+        var userId = GetCurrentUserId();
+        if (userId is null)
+        {
+            return Unauthorized(new { message = "Invalid token." });
+        }
+
+        return Ok(await _budgetService.GetAllBudgetsAsync(userId.Value, HttpContext.RequestAborted));
     }
 
     [HttpGet("{id:int}")]
@@ -28,7 +35,13 @@ public class BudgetController(IBudgetService budgetService, ILogger<BudgetContro
             return BadRequest(new { message = "Invalid budget id." });
         }
 
-        var budget = await _budgetService.GetBudgetByIdAsync(id, HttpContext.RequestAborted);
+        var userId = GetCurrentUserId();
+        if (userId is null)
+        {
+            return Unauthorized(new { message = "Invalid token." });
+        }
+
+        var budget = await _budgetService.GetBudgetByIdAsync(userId.Value, id, HttpContext.RequestAborted);
         return budget is null ? NotFound(new { message = "Budget not found" }) : Ok(budget);
     }
 
@@ -108,6 +121,12 @@ public class BudgetController(IBudgetService budgetService, ILogger<BudgetContro
     {
         var normalizedPeriod = period.Trim().ToLowerInvariant();
         return normalizedPeriod is "daily" or "weekly" or "monthly" or "yearly";
+    }
+
+    private int? GetCurrentUserId()
+    {
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+        return int.TryParse(userIdClaim, out var userId) ? userId : null;
     }
 
     private ActionResult HandleDbException(MySqlException ex)
